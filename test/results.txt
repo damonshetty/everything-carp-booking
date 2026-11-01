@@ -80,3 +80,4 @@ RESET
                   0
 (1 row)
 
+2026-11-01 02:26 waitlist_test.sql: A_hold free_join_refused idempotent early_claim_blocked A_sees_B_wait=0 status_after_release=notified B_claimed_hold=active entry=claimed anon_refused (rolled back)

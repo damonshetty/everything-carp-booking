@@ -14,3 +14,4 @@ playwright-report/
 *.tsbuildinfo
 notes-src-backup-nov1/
 mobile/shots/*.tmp
+notes/perf/lh-*.json

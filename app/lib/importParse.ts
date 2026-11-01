@@ -1,4 +1,4 @@
-import * as XLSX from 'xlsx';
+// xlsx (~120KB gz) is loaded only when a venue picks a file, keeping the import page under the JS budget.
 export const FIELDS = [
   ['swim', 'Swim name / number', true], ['start', 'Start date', true], ['end', 'End date', false], ['nights', 'Nights', false],
   ['name', 'Lead angler name', true], ['party', 'Party size', false], ['paid', 'Paid / deposit', false], ['source', 'Source', false],
@@ -13,7 +13,7 @@ export function guessMap(headers: string[]): Record<Field, number> {
   for (const [f, re] of GUESS) { const i = headers.findIndex((h, j) => !used.has(j) && re.test(h.toLowerCase().trim())); if (i >= 0) { m[f] = i; used.add(i); } else m[f] = -1; }
   return m; }
 export async function readFile(f: File): Promise<string[][]> {
-  const buf = await f.arrayBuffer(); const isCsv = /\.csv$/i.test(f.name) || f.type.includes('csv');
+  const XLSX = await import('xlsx'); const buf = await f.arrayBuffer(); const isCsv = /\.csv$/i.test(f.name) || f.type.includes('csv');
   const wb = isCsv ? XLSX.read(new TextDecoder().decode(buf), { type: 'string', raw: true }) : XLSX.read(buf, { type: 'array' });
   const rows: any[][] = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: '' });
   return rows.map(r => r.map(c => (c == null ? '' : typeof c === 'number' ? String(c) : String(c)).trim())).filter(r => r.some(c => c !== '')); }

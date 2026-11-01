@@ -2,3 +2,4 @@
 export * from './types'; export * from './dates'; export * from './price'; export * from './availability';
 export * from "./search";
 export * from './stay';
+export * from './ics';

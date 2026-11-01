@@ -15,9 +15,9 @@ export default function Find() {
       <button data-testid="near-me" className={'tag' + (near ? ' on' : '')} style={{ border: 0 }} onClick={nearMe}>Near me</button></div>
     <div>{([[null, 'Nights: any'], ['yes', 'Night fishing'], ['no', 'Day only'], ['unknown', 'Nights unknown']] as const).map(([k, l]) => <button key={String(k)} data-testid={'night-' + (k || 'any')} className={'tag' + (night === k ? ' on' : '')} style={{ border: 0 }} onClick={() => setNight(k)}>{l}</button>)}
       <button data-testid="book-online" className={'tag' + (online ? ' on' : '')} style={{ border: 0 }} onClick={() => setOnline(!online)}>Book online</button>{loc && <div className="muted">{loc}</div>}</div>
-    <div className="card"><b>Available swims for your dates</b><div className="row"><input type="date" data-testid="search-arrive" value={arrive} onChange={e => setArrive(e.target.value)} />
-      <select value={nights} onChange={e => setNights(+e.target.value)}>{[1, 2, 3, 4, 7].map(n => <option key={n} value={n}>{n} night{n > 1 ? 's' : ''}</option>)}</select>
-      <select data-testid="search-party" value={party} onChange={e => setParty(+e.target.value)}>{[1, 2, 3, 4].map(n => <option key={n} value={n}>{n} angler{n > 1 ? 's' : ''}</option>)}</select></div>
+    <div className="card"><b>Available swims for your dates</b><div className="row"><input type="date" aria-label="Arrival date" data-testid="search-arrive" value={arrive} onChange={e => setArrive(e.target.value)} />
+      <select aria-label="Number of nights" value={nights} onChange={e => setNights(+e.target.value)}>{[1, 2, 3, 4, 7].map(n => <option key={n} value={n}>{n} night{n > 1 ? 's' : ''}</option>)}</select>
+      <select aria-label="Number of anglers" data-testid="search-party" value={party} onChange={e => setParty(+e.target.value)}>{[1, 2, 3, 4].map(n => <option key={n} value={n}>{n} angler{n > 1 ? 's' : ''}</option>)}</select></div>
       <button className="btn sec" data-testid="search-go" onClick={search}>Search available swims</button>{free && <button className="tag" style={{ border: 0 }} onClick={() => { setFree(null); setArrive(''); }}>Clear dates</button>}</div>
     {list.length > 0 && <div className="muted">{list.length} bookable TEST venue{list.length !== 1 && 's'} (fake test data)</div>}
     {list.map(v => { const night = prices.find(p => p.venue_id === v.id && p.kind === 'night'); return <Link key={v.id} href={'/venue/' + v.slug} style={{ textDecoration: 'none', color: 'inherit' }}>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'; import { FlatList, Pressable, Text, View } from 'react-native'; import { router, useFocusEffect } from 'expo-router';
-import { fmt, parseRange, friendlyError, WAITLIST_HOW, offerLeftText, freedAgoText, queueText, waitMissText } from '@shared'; import { Btn, Card, Carp, Err, Muted, Tag, s } from '@/src/components/ui'; import { useUser } from '@/src/lib/useUser'; import { useCached } from '@/src/lib/useCached'; import { sb } from '@/src/lib/sb'; import { ago } from '@/src/lib/cache';
+import { fmt, parseRange, friendlyError, WAITLIST_HOW, offerLeftText, freedAgoText, queueText, waitMissText, VENUE_CLOSED_TEXT } from '@shared'; import { Btn, Card, Carp, Err, Muted, Tag, s } from '@/src/components/ui'; import { useUser } from '@/src/lib/useUser'; import { useCached } from '@/src/lib/useCached'; import { sb } from '@/src/lib/sb'; import { ago } from '@/src/lib/cache';
 export default function Bookings() { const u = useUser();
   const { data, at, err, refresh } = useCached(u ? 'bookings:' + u.id : null, async () => { const r = await sb().from('bookings').select('*, swims(name), venues(name,slug)').eq('user_id', u!.id).order('created_at', { ascending: false }); if (r.error) throw r.error;
     return (r.data || []).filter((x: any, i: number, a: any[]) => !x.group_id || a.findIndex(y => y.group_id === x.group_id) === i); });
@@ -20,7 +20,7 @@ export default function Bookings() { const u = useUser();
           {w.freed_at ? <Muted testID="waitlist-freed">{freedAgoText(w.freed_at)}</Muted> : null}
           <Btn testID="waitlist-claim" title="Hold it now for 10 minutes" label={`Hold ${w.swim_name} now`} onPress={() => claim(w)} /></>
         : w.status === 'passed' ? <Muted testID="waitlist-passed">Your 30 minutes ran out, so it went to the next angler. Join again from the venue page if you still want it.</Muted>
-        : <Muted testID="waitlist-pos">{queueText(w.queue_pos)}{w.missed_at ? ' Someone else got there first last time; you kept your place.' : ''}</Muted>}
+        : <>{w.cancel_reason === 'venue_closed' ? <Muted testID="waitlist-venue-closed">{VENUE_CLOSED_TEXT}</Muted> : null}<Muted testID="waitlist-pos">{queueText(w.queue_pos)}{w.missed_at ? ' Someone else got there first last time; you kept your place.' : ''}</Muted></>}
       {w.status !== 'passed' ? <Btn testID="waitlist-leave" kind="secondary" title="Leave waitlist" onPress={() => leave(w)} /> : null}</View>; })}</Card> : null;
   if (u === null) return <View style={[s.screen, s.pad]}><Carp kind="empty" text="Sign in to see your tickets." /><Btn testID="signin" title="Sign in to see your bookings" onPress={() => router.push('/login?next=/bookings')} /></View>;
   return <FlatList style={s.screen} contentContainerStyle={s.pad} data={data || []} keyExtractor={x => x.id} ListHeaderComponent={<>{err ? <Err text={data ? `Offline: saved ${at ? ago(at) : ''}` : err} onRetry={refresh} /> : null}{waitHeader}</>}

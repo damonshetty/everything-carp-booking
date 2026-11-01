@@ -1,4 +1,4 @@
-import { offerLeftText, freedAgoText, queueText, waitMissText, WAITLIST_HOW } from '../src';
+import { offerLeftText, freedAgoText, queueText, waitMissText, WAITLIST_HOW, VENUE_CLOSED_TEXT } from '../src';
 const now = Date.parse('2027-01-01T12:00:00Z');
 test('waitlist copy', () => {
   expect(WAITLIST_HOW).toMatch(/order people joined.*30 minutes/);
@@ -7,3 +7,4 @@ test('waitlist copy', () => {
   expect(queueText(1)).toMatch(/first/); expect(queueText(3)).toBe("You're number 3 in the queue.");
   expect(waitMissText('taken')).toBe("Someone else got there first. You're still on the list.");
 });
+test('venue-closed wording', () => { expect(VENUE_CLOSED_TEXT).toBe("The venue has closed these dates, so your turn was cancelled. You're still on the list."); });

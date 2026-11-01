@@ -7,3 +7,5 @@ export const queueText = (pos: number) => pos <= 1 ? "You're first in the queue.
 export function waitMissText(reason?: string) {
   return reason === 'taken' ? "Someone else got there first. You're still on the list." : reason === 'expired' ? 'Your 30 minutes ran out, so it went to the next angler.' : "It's not your turn yet. We'll show it here when it is.";
 }
+
+export const VENUE_CLOSED_TEXT = "The venue has closed these dates, so your turn was cancelled. You're still on the list.";

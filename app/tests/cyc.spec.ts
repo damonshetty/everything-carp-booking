@@ -29,6 +29,19 @@ test('ticket Add to calendar, then waitlist: B waits, A cancels, B taps first an
   await a.goto(bookUrl); await a.getByTestId('live').waitFor({ timeout: 15000 }); const at = a.getByTestId('swim-' + tid);
   await expect(at).toHaveAttribute('data-state', 'held', { timeout: 15000 }); await expect(at).toHaveAttribute('role', 'button');
   await at.click(); await a.getByTestId('swim-sheet').waitFor(); await expect(a.getByTestId('sheet-hold')).toHaveCount(0); await a.screenshot({ path: S + 'offer-held-for-b.png' });
+  // Damon: venue staff can override the offer. Staff block the dates -> B's turn is cancelled, B keeps their place.
+  const N = 'http://localhost:3100'; const st = await (await browser.newContext()).newPage(); st.setDefaultTimeout(20000);
+  await st.goto(N + '/login'); await st.getByTestId('login-staff').click(); await st.waitForURL(u => !u.pathname.startsWith('/login'));
+  await st.goto(N + '/dashboard'); await st.getByTestId('calendar').waitFor();
+  const dep = new Date(Date.parse(arrive) + 864e5).toISOString().slice(0, 10);
+  await st.getByTestId('block-from').fill(arrive); await st.getByTestId('block-to').fill(dep); await st.getByTestId('block').click(); await expect(st.getByTestId('block-msg')).toHaveText('Dates blocked.');
+  await b.reload(); await expect(b.getByTestId('waitlist-venue-closed').first()).toHaveText("The venue has closed these dates, so your turn was cancelled. You're still on the list.", { timeout: 20000 });
+  await expect(b.getByTestId('waitlist-claim')).toHaveCount(0); await expect(b.getByTestId('waitlist-pos').first()).toContainText(/1st|first|next/i); await b.screenshot({ path: S + 'offer-venue-closed.png' });
+  // dates reopened -> the same angler (B) is offered first again with a fresh 30 minutes
+  const mine = st.locator('div.row', { hasText: 'Unblock' }).filter({ hasText: new Date(arrive + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).replace(',', '') });
+  const nb = await mine.count(); for (let i = 0; i < nb; i++) await mine.first().getByText('Unblock').click(); await expect(mine).toHaveCount(0);
+  await b.reload(); await b.getByTestId('waitlist-claim').first().waitFor({ timeout: 20000 }); await expect(b.getByTestId('waitlist-offer').first()).toContainText(/Yours for (30|29) more min/);
+  await expect(b.getByTestId('waitlist-venue-closed')).toHaveCount(0); await b.screenshot({ path: S + 'offer-reopened-b-first.png' });
   await b.getByTestId('waitlist-claim').first().click(); await b.getByTestId('countdown').waitFor({ timeout: 15000 }); await b.screenshot({ path: S + 'waitlist-claimed-hold.png' });
 });
 test('Next ticket page has an Add to calendar button and labelled search inputs', async ({ page }) => {

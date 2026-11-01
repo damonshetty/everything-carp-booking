@@ -4,7 +4,7 @@ declare rj jsonb; A uuid := '22222222-2222-2222-2222-222222222222'; B uuid := '3
   sw uuid := 'bbbbbbbb-0000-0000-0000-000000000002'; d1 date := current_date + 200; d2 date := current_date + 202;
   ha holds; w waitlist; w2 waitlist; hb holds; res text := ''; ok boolean;
 begin
-  set constraints all immediate;  -- fire the deferred waitlist trigger inside the test
+  set constraints holds_waitlist, holds_waitlist_delete immediate;  -- fire the deferred waitlist trigger inside the test
   perform set_config('role','authenticated',true);
   perform set_config('request.jwt.claims', json_build_object('sub',A,'role','authenticated')::text, true);
   ha := public.create_hold(sw, d1, d2, 10); res := res || 'A_hold ';

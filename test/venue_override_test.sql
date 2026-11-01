@@ -5,7 +5,7 @@ declare A uuid := '11111111-1111-1111-1111-111111111111'; B uuid := '22222222-22
   sw uuid := 'bbbbbbbb-0000-0000-0000-000000000002'; d1 date := current_date + 431; d2 date := current_date + 433;
   ha holds; wb waitlist; wa waitlist; vid bigint; oh uuid; blk uuid; res text := ''; r jsonb;
 begin
-  set constraints all immediate;
+  set constraints holds_waitlist, holds_waitlist_delete immediate;
   select venue_id into vid from swims where id = sw;
   perform set_config('role','authenticated',true);
   perform set_config('request.jwt.claims', json_build_object('sub',S,'role','authenticated')::text, true); ha := public.create_hold(sw, d1, d2, 10);

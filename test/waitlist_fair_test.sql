@@ -6,7 +6,7 @@ declare A uuid := '11111111-1111-1111-1111-111111111111'; B uuid := '22222222-22
   ha holds; wb waitlist; wc waitlist; r jsonb; res text := ''; blk uuid; vid bigint;
   procedure_as text;
 begin
-  set constraints all immediate;  -- fire the deferred offer trigger inside this test transaction
+  set constraints holds_waitlist, holds_waitlist_delete immediate;  -- fire the deferred offer trigger inside this test transaction
   perform set_config('role','authenticated',true);
   perform set_config('request.jwt.claims', json_build_object('sub',A,'role','authenticated')::text, true); ha := public.create_hold(sw, d1, d2, 10);
   perform set_config('request.jwt.claims', json_build_object('sub',B,'role','authenticated')::text, true); wb := public.join_waitlist(sw, d1, d2);

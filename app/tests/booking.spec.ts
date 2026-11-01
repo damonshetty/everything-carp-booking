@@ -1,4 +1,4 @@
-import { test } from '@playwright/test'; import { userPage, rndDate, expect, login } from './helpers';
+import { test } from '@playwright/test'; import { userPage, rndDate, expect, login, clearDate } from './helpers';
 const LAKES = '/venue/example-lakes-test/book';
 
 test('find: search, day-ticket/members filter, call to book', async ({ page }) => {
@@ -59,7 +59,9 @@ test('search by date and party size', async ({ page }) => {
 
 test('venue dashboard: bookings list, calendar, block dates (and clash refused)', async ({ page }) => {
   await login(page, 'staff'); await page.goto('/dashboard'); await expect(page.getByTestId('dash-bookings')).toBeVisible(); await expect(page.getByTestId('calendar')).toBeVisible();
-  const d = rndDate(2028); const n = new Date(Date.parse(d) + 864e5).toISOString().slice(0, 10);
+  const swimName = await page.getByTestId('block-target').locator('option').first().textContent() as string; await page.getByTestId('block-target').selectOption({ index: 0 });
+  const d = await clearDate(page, swimName, rndDate(2028).slice(0, 7)); const n = new Date(Date.parse(d) + 864e5).toISOString().slice(0, 10);
+  await expect(page.getByTestId('block-target').locator('option', { hasText: 'Whole venue' })).toHaveCount(1);
   await page.getByTestId('block-from').fill(d); await page.getByTestId('block-to').fill(n); await page.getByTestId('block').click(); await expect(page.getByTestId('block-msg')).toHaveText('Dates blocked.');
   await page.getByTestId('block').click(); await expect(page.getByTestId('block-msg')).toContainText('clash');
   const mine = page.locator('div.row', { hasText: 'Unblock' }).filter({ hasText: new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).replace(',', '') });

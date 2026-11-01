@@ -15,3 +15,4 @@ playwright-report/
 notes-src-backup-nov1/
 mobile/shots/*.tmp
 notes/perf/lh-*.json
+notes/.npm-*.log

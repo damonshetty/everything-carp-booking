@@ -24,9 +24,9 @@ test('mobile flow', async ({ page }) => {
   await page.getByTestId('book-now').click(); taps++;
   await page.getByTestId('live').waitFor({ timeout: 15000 }); await page.waitForTimeout(1200);
   await page.screenshot({ path: S + '06-book.png' });
-  const free = page.locator('[data-testid^="swim-"]:not([aria-disabled="true"])').first();
+  const free = page.locator('[data-testid^="swim-"][data-state="free"]').first();
   await free.click(); taps++;
-  await page.getByTestId('hold').click(); taps++;
+  await page.getByTestId('sheet-hold').click(); taps++;
   await page.getByTestId('countdown').waitFor({ timeout: 15000 });
   await page.getByTestId('party-name').fill('Test Junior'); await page.getByTestId('party-type-junior').click(); await page.getByTestId('party-add').click();
   await page.screenshot({ path: S + '07-hold.png', fullPage: true });

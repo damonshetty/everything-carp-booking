@@ -1,6 +1,6 @@
 // 1 Nov improvement cycle: Add to Calendar (.ics) and the waitlist, on the Expo web build (:8081). Shots: ../mobile/shots/cyc-*.png
 import { test, expect, Browser } from '@playwright/test'; import { readFileSync } from 'fs';
-const B = 'http://localhost:8081', S = '../mobile/shots/cyc-';
+const B = 'http://localhost:8081', S = '../mobile/shots/fix-';
 test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, acceptDownloads: true });
 async function as(browser: Browser, who: 'a' | 'b') { const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, acceptDownloads: true }); const p = await ctx.newPage(); p.setDefaultTimeout(20000);
   await p.goto(B + '/login'); await p.getByTestId('login-' + who).click(); await p.waitForTimeout(3000); return p; }
@@ -10,8 +10,8 @@ test('ticket Add to calendar, then waitlist: B waits, A cancels, B taps first an
   await a.getByTestId('book-now').click(); await a.getByTestId('live').waitFor({ timeout: 15000 });
   const arrive = new Date(Date.now() + (60 + Math.floor(Math.random() * 200)) * 864e5).toISOString().slice(0, 10);
   const bookUrl = a.url().split('?')[0] + `?arrive=${arrive}&nights=2`; await a.goto(bookUrl); await a.getByTestId('live').waitFor({ timeout: 15000 });
-  const swim = a.locator('[data-testid^="swim-"]:not([aria-disabled="true"])').first(); const tid = (await swim.getAttribute('data-testid'))!.slice(5);
-  await swim.click(); await a.getByTestId('hold').click(); await a.getByTestId('countdown').waitFor({ timeout: 15000 });
+  const swim = a.locator('[data-testid^="swim-"][data-state="free"]').first(); const tid = (await swim.getAttribute('data-testid'))!.slice(5);
+  await swim.click(); await a.getByTestId('sheet-hold').click(); await a.getByTestId('countdown').waitFor({ timeout: 15000 });
   await a.getByTestId('test-confirm').click(); await a.getByTestId('confirmed').waitFor({ timeout: 15000 });
   const [dl] = await Promise.all([a.waitForEvent('download'), a.getByTestId('add-calendar').click()]);
   expect(dl.suggestedFilename()).toMatch(/^everything-carp-[\w-]+\.ics$/); const ics = readFileSync((await dl.path())!, 'utf8');
@@ -19,12 +19,12 @@ test('ticket Add to calendar, then waitlist: B waits, A cancels, B taps first an
   await a.getByTestId('add-calendar').scrollIntoViewIfNeeded(); await a.screenshot({ path: S + 'ticket-calendar.png' });
   const ticketUrl = a.url();
   const b = await as(browser, 'b'); await b.goto(bookUrl); await b.getByTestId('live').waitFor({ timeout: 15000 });
-  await b.getByTestId('info-' + tid).click(); await b.getByTestId('swim-sheet').waitFor(); await b.getByTestId('sheet-waitlist').click();
+  const tile = b.getByTestId('swim-' + tid); const box = (await tile.boundingBox())!; expect(box.height).toBeGreaterThanOrEqual(44); await expect(tile).toHaveAttribute('data-state', 'booked'); await tile.click(); await b.getByTestId('swim-sheet').waitFor(); await b.getByTestId('sheet-waitlist').click();
   await expect(b.getByTestId('wait-msg')).toContainText("You're on the waitlist"); await b.screenshot({ path: S + 'waitlist-join.png' });
-  await b.goto(B + '/bookings'); await b.getByTestId('waitlist').waitFor({ timeout: 15000 }); await expect(b.getByTestId('waitlist-claim')).toHaveCount(0);
+  await b.goto(B + '/bookings'); await b.getByTestId('waitlist').waitFor({ timeout: 15000 }); await expect(b.getByTestId('waitlist-claim')).toHaveCount(0); await expect(b.getByTestId('waitlist-how')).toContainText('order people joined'); await expect(b.getByTestId('waitlist-pos').first()).toContainText('queue');
   await b.screenshot({ path: S + 'waitlist-waiting.png' });
   await a.goto(ticketUrl); await a.getByTestId('more').click(); await a.getByTestId('cancel').click(); await a.getByTestId('cancel-yes').click(); await a.getByTestId('cancel-msg').waitFor({ timeout: 15000 });
-  await b.getByTestId('waitlist-claim').first().waitFor({ timeout: 20000 }); await b.screenshot({ path: S + 'waitlist-free-now.png' });
+  await b.reload(); await b.getByTestId('waitlist-claim').first().waitFor({ timeout: 20000 }); await expect(b.getByTestId('waitlist-offer').first()).toContainText(/Yours for 30 more min|Yours for 29 more min/); await expect(b.getByTestId('waitlist-freed').first()).toContainText(/Freed (just now|\d+ min ago)/); await b.screenshot({ path: S + 'waitlist-free-now.png' });
   await b.getByTestId('waitlist-claim').first().click(); await b.getByTestId('countdown').waitFor({ timeout: 15000 }); await b.screenshot({ path: S + 'waitlist-claimed-hold.png' });
 });
 test('Next ticket page has an Add to calendar button and labelled search inputs', async ({ page }) => {

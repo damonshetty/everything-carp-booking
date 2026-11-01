@@ -1,7 +1,7 @@
 import { useState } from 'react'; import { Image, Modal, Pressable, ScrollView, Text, View } from 'react-native'; import { fmt, swimDetail, todayISO, type Swim, type SwimState } from '@shared';
 import { Btn, C, H2, Muted, Status, s } from './ui'; import { TEST_MODE } from '@/src/lib/sb';
 /** Bottom sheet with swim details. All details are EXAMPLE data until venues add their own, and the sheet says so. */
-export function SwimSheet({ swim, st, onClose, onPick, onWaitlist, waitMsg }: { swim: Swim | null; st: SwimState; onClose: () => void; onPick: () => void; onWaitlist?: () => void; waitMsg?: string }) {
+export function SwimSheet({ swim, st, onClose, onPick, onWaitlist, waitMsg, onHold }: { onHold?: () => void; swim: Swim | null; st: SwimState; onClose: () => void; onPick: () => void; onWaitlist?: () => void; waitMsg?: string }) {
   const [showEx, setShowEx] = useState(false); if (!swim) return null; const d = swimDetail(swim as any, todayISO()); const hide = d.example && !showEx; const name = swim.name.replace(' (TEST)', '');
   return <Modal visible transparent animationType="slide" onRequestClose={onClose}>
     <Pressable accessibilityLabel="Close swim details" onPress={onClose} style={{ flex: 1, backgroundColor: '#0008' }} />
@@ -18,7 +18,7 @@ export function SwimSheet({ swim, st, onClose, onPick, onWaitlist, waitMsg }: { 
         <Fact k="Features" v={d.features.join(' · ')} />{swim.notes ? <Fact k="Venue notes" v={swim.notes} /> : null}
         <Text style={[s.t, { fontWeight: '800', marginTop: 10 }]}>Recent catches</Text>
         <View testID="sheet-catches">{d.catches.map((c, i) => <Muted key={i}>{fmt(c.date)} · {c.fish} · {c.weight}</Muted>)}</View></>}{hide && swim.notes ? <Fact k="Venue notes" v={swim.notes} /> : null}
-        {st === 'free' ? <Btn testID="sheet-pick" title={`Pick ${name}`} onPress={onPick} /> : <><Muted>This swim isn't available for your dates.</Muted>
+        {st === 'free' ? <>{onHold ? <Btn testID="sheet-hold" title={`Hold ${name} for 10 minutes`} onPress={onHold} /> : null}<Btn testID="sheet-pick" kind={onHold ? 'secondary' : undefined} title={`Pick ${name}`} onPress={onPick} /></> : <><Muted>This swim isn't available for your dates.</Muted>
           {onWaitlist && (st === 'booked' || st === 'held') ? (waitMsg ? <Text testID="wait-msg" accessibilityLiveRegion="polite" style={[s.t, { fontWeight: '700', color: C.text, marginVertical: 6 }]}>🔔 {waitMsg}</Text> : <Btn testID="sheet-waitlist" kind="secondary" title={`🔔 Tell me if ${name} frees up`} label={`Join the waitlist for ${name}`} onPress={onWaitlist} />) : null}</>}
         <Btn testID="sheet-close" kind="secondary" title="Close" onPress={onClose} /></ScrollView></View></Modal>; }
 const Fact = ({ k, v, testID }: { k: string; v: string; testID?: string }) => <View style={{ flexDirection: 'row', paddingVertical: 6, borderBottomWidth: 1, borderColor: '#eee' }}><Text style={[s.t, { width: 100, fontWeight: '700' }]}>{k}</Text><Text testID={testID} style={[s.t, { flex: 1 }]}>{v}</Text></View>;

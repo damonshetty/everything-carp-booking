@@ -3,3 +3,4 @@ export * from './types'; export * from './dates'; export * from './price'; expor
 export * from "./search";
 export * from './stay';
 export * from './ics';
+export * from './waitlist';

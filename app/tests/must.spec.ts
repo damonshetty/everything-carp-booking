@@ -63,7 +63,7 @@ test('MUST 2-6: map key + statuses, swim sheet, stay times, hold split, ticket e
   await staff.close();
   // a stay 10+ days away shows a real 'Free cancellation until' date before confirm (hold is left to expire on its own)
   const far = iso(new Date(Date.now() + 12 * 864e5)); await page.goto(`${B}/book/example-lakes-test?arrive=${far}&nights=2`); await expect(page.getByTestId('live')).toContainText('Live', { timeout: 15000 });
-  await page.locator('[data-testid^="swim-"]', { has: page.locator('[data-testid^="state-"]', { hasText: 'Available' }) }).first().click(); await page.getByTestId('hold').click();
+  await page.locator('[data-testid^="swim-"]', { has: page.locator('[data-testid^="state-"]', { hasText: 'Available' }) }).first().click(); await page.getByTestId('sheet-hold').click();
   await expect(page.getByTestId('free-cancel')).toContainText('Free cancellation until 23:59', { timeout: 15000 }); await page.getByTestId('pay-split').scrollIntoViewIfNeeded(); await page.screenshot({ path: S + 'hold.png' });
   // clean up: angler cancels the test booking
   await page.goto(url); await page.getByTestId('more').click(); await page.getByTestId('cancel').click(); await page.getByTestId('cancel-yes').click(); await page.getByTestId('cancel-msg').waitFor({ timeout: 15000 });

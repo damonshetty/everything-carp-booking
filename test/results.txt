@@ -81,3 +81,4 @@ RESET
 (1 row)
 
 2026-11-01 02:26 waitlist_test.sql: A_hold free_join_refused idempotent early_claim_blocked A_sees_B_wait=0 status_after_release=notified B_claimed_hold=active entry=claimed anon_refused (rolled back)
+2026-11-01 07:28 waitlist_fair_test.sql: C_pos=2 after_release B=notified C=waiting window_min=30 C_early=not_your_turn after_expiry B=passed C=notified blocked C=waiting unblocked C=notified freed_set=true C_miss=taken C=waiting missed=true C_claim_ok=true B_sees_C=0 anon_refused (rolled back)

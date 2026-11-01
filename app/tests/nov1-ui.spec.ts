@@ -22,7 +22,7 @@ test('swim sheet hides example data; hold timer explains 0; cancel behind menu w
   await expect(page.locator('body')).not.toContainText('placeholder'); await page.getByTestId('book-now').click(); await page.getByTestId('live').waitFor({ timeout: 15000 });
   await page.locator('[data-testid^="info-"]').first().click(); await page.getByTestId('no-details').waitFor(); await expect(page.getByTestId('sheet-depth')).toHaveCount(0);
   await page.screenshot({ path: S + 'swim-sheet-hidden.png' }); await page.getByTestId('show-example').click(); await expect(page.getByTestId('example-flag')).toBeVisible(); await page.getByTestId('sheet-close').click();
-  await page.locator('[data-testid^="swim-"]:not([aria-disabled="true"])').first().click(); await page.getByTestId('hold').click(); await page.getByTestId('countdown').waitFor({ timeout: 15000 });
+  await page.locator('[data-testid^="swim-"][data-state="free"]').first().click(); await page.getByTestId('sheet-hold').click(); await page.getByTestId('countdown').waitFor({ timeout: 15000 });
   await expect(page.getByTestId('hold-end')).toContainText(/Held until \d\d:\d\d, then the swim is released/); await expect(page.getByTestId('payment-placeholder')).toBeVisible();
   await page.screenshot({ path: S + 'hold-timer.png' });
   await page.getByTestId('test-confirm').click(); await page.getByTestId('confirmed').waitFor({ timeout: 15000 });

@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><title>EC Booking TEST - phone preview</title>
+<style>body{margin:0;background:#e9ece8;font:15px system-ui;display:flex;gap:40px;justify-content:center;align-items:center;min-height:100vh}
+.phone{width:390px;height:844px;border:14px solid #111;border-radius:48px;overflow:hidden;box-shadow:0 20px 50px #0004;background:#fff}
+iframe{width:390px;height:844px;border:0}
+.side{max-width:300px;background:#0d0d0d;color:#fff;border-radius:16px;padding:18px;border-top:4px solid #f2b632}
+.brand{display:flex;align-items:center;gap:10px}.brand img{width:52px;height:52px;border-radius:50%;background:#fff5d6}
+.side h2{color:#f2b632;margin:0;font-size:22px}.side p{color:#e8e8e8}
+nav a{display:flex;align-items:center;min-height:44px;margin:6px 0;padding:0 14px;border-radius:10px;color:#f2b632;font-weight:700;text-decoration:none;border:1px solid #f2b63266}
+nav a:hover,nav a:focus,nav a.on{background:#f2b632;color:#0d0d0d}</style></head>
+<body><div class="phone"><iframe id="f" src="http://localhost:8081/"></iframe></div>
+<div class="side"><div class="brand"><img src="carp.png" alt="Everything Carp mascot"><h2>EC Booking (TEST)</h2></div>
+<p>Expo web build in an iPhone-size (390×844) frame. Fake data only.</p><nav id="nav">
+<a href="#" data-u="/" class="on">Find</a><a href="#" data-u="/map">Map</a><a href="#" data-u="/bookings">Bookings</a>
+<a href="#" data-u="/account">Account</a><a href="#" data-u="/login">Sign in</a><a href="#" data-u="/dashboard">Staff dashboard</a></nav></div>
+<script>document.querySelectorAll('nav a').forEach(a=>a.onclick=e=>{e.preventDefault();f.src='http://localhost:8081'+a.dataset.u;document.querySelectorAll('nav a').forEach(x=>x.classList.toggle('on',x===a))})</script></body></html>

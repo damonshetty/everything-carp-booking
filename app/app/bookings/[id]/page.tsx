@@ -1,0 +1,22 @@
+'use client';
+import { useEffect, useState } from 'react'; import { useParams } from 'next/navigation'; import Link from 'next/link'; import QRCode from 'qrcode'; import { sb, gbp, parseRange, fmt } from '@/lib/sb';
+export default function Booking() {
+  const { id } = useParams() as any; const [b, setB] = useState<any>(null); const [qr, setQr] = useState(''); const [msg, setMsg] = useState(''); const [err, setErr] = useState('');
+  const load = () => sb().from('bookings').select('*, swims(name), venues(name,slug,cancel_free_days,cancel_after)').eq('id', id).single().then(r => { setB(r.data); if (r.data) QRCode.toDataURL(`EC-TEST|${r.data.ref}|${r.data.id}`, { margin: 1, width: 220 }).then(setQr); });
+  useEffect(() => { load(); }, [id]);
+  if (!b) return <main>Loading…</main>;
+  const [a, d] = parseRange(b.nights); const party = (b.party || []) as any[];
+  async function cancel() { if (!confirm('Cancel this booking?')) return; const { data, error } = await sb().rpc('cancel_booking', { p_booking_id: b.id }); if (error) setErr(error.message); else { setMsg(data); load(); } }
+  return <><header className="h">Booking {b.ref}</header><main>
+    {b.status === 'confirmed' && <div className="ok" data-testid="confirmed">Booked! Show this ticket to the bailiff.</div>}
+    <div className="card" style={{ textAlign: 'center' }}>{qr && b.status === 'confirmed' && <img src={qr} alt="QR ticket" data-testid="qr" width={200} height={200} />}<div className="muted">Test QR ticket: {b.ref}</div></div>
+    <div className="card"><b>{b.venues.name}</b><div>{b.is_exclusive ? 'Whole lake exclusive' : b.swims.name}</div><div>{fmt(a)} to {fmt(d)}</div>
+      <div>Party: you{party.map(p => `, ${p.name} (${p.type})`).join('')}</div>
+      <table><tbody><tr><td>Total</td><td>{gbp(b.total_pence)}</td></tr><tr><td>Paid now (test, no money moved)</td><td>{gbp(b.paid_now_pence)}</td></tr><tr><td>Booking fee</td><td>£0.00</td></tr></tbody></table>
+      <div>Status: <b data-testid="status">{b.status}</b></div></div>
+    {msg && <div className="ok" data-testid="cancel-msg">{msg}</div>}{err && <div className="err">{err}</div>}
+    {b.status === 'confirmed' && <><div className="muted">Venue rule: free cancellation up to {b.venues.cancel_free_days} days before arrival.</div>
+      <Link className="btn sec" data-testid="change" href={`/venue/${b.venues.slug}/book?change=${b.id}&arrive=${a}`}>Change dates</Link>
+      <button className="btn warn" data-testid="cancel" onClick={cancel}>Cancel booking</button></>}
+  </main></>;
+}

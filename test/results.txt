@@ -1,0 +1,82 @@
+GRANT
+GRANT
+INSERT 0 3
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+== T1 angler A holds 6-8 Nov (expect OK)
+SET
+SET
+ status |         nights          
+--------+-------------------------
+ active | [2026-11-06,2026-11-08)
+(1 row)
+
+== T2 angler B overlapping 7-9 Nov (expect FAIL 23P01)
+SET
+psql:test/test.sql:14: ERROR:  swim already held or booked for those nights
+CONTEXT:  PL/pgSQL function create_hold(uuid,date,date,integer) line 23 at RAISE
+== T3 angler B adjacent 8-10 Nov (expect OK)
+ status |         nights          
+--------+-------------------------
+ active | [2026-11-08,2026-11-10)
+(1 row)
+
+RESET
+== T4 confirm A hold as booking (service role)
+ booked |         nights          | booking_fee_pence 
+--------+-------------------------+-------------------
+ t      | [2026-11-06,2026-11-08) |                 0
+(1 row)
+
+== T5 direct overlapping confirmed booking insert bypassing holds (expect FAIL bookings_no_overlap)
+INSERT 0 1
+psql:test/test.sql:22: ERROR:  conflicting key value violates exclusion constraint "bookings_no_overlap"
+DETAIL:  Key (swim_id, nights)=(bbbbbbbb-0000-0000-0000-000000000004, [2026-11-07,2026-11-08)) conflicts with existing key (swim_id, nights)=(bbbbbbbb-0000-0000-0000-000000000004, [2026-11-06,2026-11-08)).
+== T6 staff block overlapping booked 7 Nov (expect FAIL) then adjacent 10-11 Nov (expect OK)
+SET
+SET
+psql:test/test.sql:25: ERROR:  conflicting key value violates exclusion constraint "holds_no_overlap"
+DETAIL:  Key conflicts with existing key.
+INSERT 0 1
+RESET
+== T7 expired hold frees the swim: expire B hold, then angler C... (reuse A) takes 8-10 (expect OK)
+UPDATE 1
+SET
+SET
+ status |         nights          
+--------+-------------------------
+ active | [2026-11-08,2026-11-10)
+(1 row)
+
+RESET
+== T8 RLS: angler B sees own holds only; anon sees availability without user ids
+SET
+SET
+ b_visible_holds_not_own 
+-------------------------
+                       0
+(1 row)
+
+ b_visible_bookings 
+--------------------
+                  0
+(1 row)
+
+RESET
+SET
+  state  |         nights          
+---------+-------------------------
+ booked  | [2026-11-06,2026-11-08)
+ held    | [2026-11-08,2026-11-10)
+ blocked | [2026-11-10,2026-11-11)
+(3 rows)
+
+RESET
+== T9 cleanup job
+ expire_stale_holds 
+--------------------
+                  0
+(1 row)
+

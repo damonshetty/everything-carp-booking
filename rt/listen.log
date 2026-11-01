@@ -1,0 +1,5 @@
+STATUS SUBSCRIBED +1061ms
+EVENT DELETE state=- nights=undefined swim= +14020ms
+EVENT INSERT state=held nights=[2026-11-20,2026-11-22) swim=0002 +14021ms
+EVENT UPDATE state=booked nights=[2026-11-20,2026-11-22) swim=0002 +20633ms
+DONE events=3

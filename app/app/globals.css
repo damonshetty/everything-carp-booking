@@ -1,0 +1,29 @@
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#f3f6f4;color:#1c2b22}
+.banner{background:#c0392b;color:#fff;text-align:center;font-weight:700;padding:6px;font-size:12px;position:sticky;top:0;z-index:9}
+header.h{background:#1f5135;color:#fff;padding:14px 16px;font-size:18px;font-weight:700}
+main{max-width:720px;margin:0 auto;padding:12px 14px 96px}
+.card{background:#fff;border-radius:12px;padding:14px;margin:10px 0;box-shadow:0 1px 3px #0002}
+.btn{display:block;width:100%;border:0;background:#2e8b57;color:#fff;text-align:center;padding:14px;border-radius:10px;font-weight:700;font-size:16px;text-decoration:none;margin:10px 0;cursor:pointer}
+.btn.sec{background:#fff;color:#1f5135;border:2px solid #2e8b57}.btn.warn{background:#b03a2e}.btn:disabled{opacity:.5}
+.muted{color:#667;font-size:13px}.tag{display:inline-block;background:#e3efe7;border-radius:20px;padding:4px 10px;margin:3px 3px 3px 0;font-size:13px}
+.tag.on{background:#1f5135;color:#fff}.tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ccd;z-index:8}
+.tabs a{flex:1;text-align:center;padding:14px 0;color:#556;text-decoration:none;font-size:13px}.tabs a.on{color:#1f5135;font-weight:700}
+input,select{width:100%;padding:12px;border:1px solid #ccd;border-radius:8px;font-size:16px;margin:4px 0;background:#fff}
+.row{display:flex;gap:8px}.row>*{flex:1}table{width:100%;border-collapse:collapse}td,th{padding:7px 4px;border-bottom:1px solid #eee;text-align:left;font-size:14px}
+.st{font-weight:700;font-size:13px;padding:3px 8px;border-radius:6px}.st.free{background:#d8f0df;color:#1f5135}.st.held{background:#fde6b3;color:#7a5200}.st.booked,.st.blocked{background:#f5c6c0;color:#8a1f12}
+.swim{display:flex;justify-content:space-between;align-items:center;padding:12px;border:2px solid #e3e8e5;border-radius:10px;margin:6px 0;background:#fff;cursor:pointer;width:100%;font-size:15px}
+.swim.sel{border-color:#2e8b57;background:#eef8f1}.err{background:#fde2df;color:#8a1f12;padding:10px;border-radius:8px;margin:8px 0}.ok{background:#d8f0df;padding:10px;border-radius:8px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.cal div{font-size:11px;text-align:center;padding:6px 0;border-radius:4px;background:#e3efe7}
+.cal .booked{background:#f5c6c0}.cal .held{background:#fde6b3}.cal .blocked{background:#ccc}
+.count{font-size:28px;font-weight:800;color:#7a5200}
+main{padding-bottom:96px!important} input[type=date]{min-width:0;width:100%;box-sizing:border-box}
+.maprow{display:flex;flex-direction:column;gap:4px;margin:8px 0;font-size:14px}.maprow select{width:100%}
+tr.bad td{background:#fdecea} .okc{color:#1e7a3c} .badc{color:#b3261e} table td,table th{font-size:13px}
+@media (min-width:900px){main.wide{max-width:960px}.maprow{flex-direction:row;align-items:center}.maprow span{width:220px}}
+/* Everything Carp brand (colours from ukfd-child theme, read only): black #0d0d0d, gold #f2b632 */
+header.h{background:#0d0d0d;color:#f2b632;border-bottom:3px solid #f2b632}
+.btn{background:#f2b632;color:#0d0d0d}.btn.sec{background:#fff;color:#0d0d0d;border:2px solid #0d0d0d}.btn.warn{background:#b03a2e;color:#fff}
+.tabs{background:#0d0d0d;border-top:2px solid #f2b632}.tabs a{color:#d6d6d6;min-height:48px;display:flex;align-items:center;justify-content:center}.tabs a.on{color:#f2b632}
+button.tag{min-height:44px;padding:10px 14px;cursor:pointer;font-size:14px}.tag.on{background:#0d0d0d;color:#f2b632}
+.swim{min-height:56px}.swim.sel{border-color:#0d0d0d;background:#fff8e6}
+.key{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.key span{font-size:12px}

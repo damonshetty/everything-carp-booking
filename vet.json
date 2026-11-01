@@ -1,0 +1,506 @@
+[
+ {
+  "id": "43",
+  "slug": "seven-lakes-fishery",
+  "type": "prebook",
+  "website": "https://sevenlakes.co.uk/",
+  "booking": "https://sevenlakesfishery.clubmate.co.uk/MemberArea/Bookings",
+  "status": "200 https://sevenlakesfishery.clubmate.co.uk/Account/Login",
+  "title": "Log in - Seven Lakes Fishery",
+  "words": [],
+  "forms": 2,
+  "same_domain": false,
+  "site_status": "200 https://sevenlakes.co.uk/",
+  "site_links_provider": [
+   "https://sevenlakesfishery.clubmate.co.uk/MemberArea/Bookings",
+   "https://sevenlakesfishery.clubmate.co.uk/MemberArea/Bookings",
+   "https://sevenlakesfishery.clubmate.co.uk/MemberArea/Bookings"
+  ]
+ },
+ {
+  "id": "44",
+  "slug": "theale-fisheries-island-lake",
+  "type": "prebook",
+  "website": "https://www.thealefisheries.co.uk/",
+  "booking": "https://www.thealefisheries.co.uk/tickets-memberships-ts-cs.html",
+  "status": "200 https://www.thealefisheries.co.uk/tickets-memberships-ts-cs.html",
+  "title": "Island Lake Ticket Purchase",
+  "words": [
+   "availability",
+   "basket",
+   "buy a ticket",
+   "checkout",
+   "day ticket",
+   "purchase"
+  ],
+  "forms": 1,
+  "same_domain": true
+ },
+ {
+  "id": "46",
+  "slug": "linear-fisheries",
+  "type": "walk_up",
+  "website": "https://www.linear-fisheries.co.uk/",
+  "booking": "https://www.gocatch.fish/profile/d91fafe2-db6b-4e57-89ab-1e71aa6854e1",
+  "status": "200 https://www.gocatch.fish/profile/d91fafe2-db6b-4e57-89ab-1e71aa6854e1",
+  "title": "Catch | Every cast creates a ripple",
+  "words": [],
+  "forms": 0,
+  "same_domain": false,
+  "site_status": "200 https://www.linear-fisheries.co.uk/",
+  "site_links_provider": [
+   "https://www.gocatch.fish/profile/d91fafe2-db6b-4e57-89ab-1e71aa6854e1",
+   "https://www.gocatch.fish/profile/d91fafe2-db6b-4e57-89ab-1e71aa6854e1"
+  ]
+ },
+ {
+  "id": "47",
+  "slug": "upper-farm-fishery",
+  "type": "prebook",
+  "website": "https://www.upperfarmhenton.co.uk/",
+  "booking": "https://www.upperfarmhenton.co.uk/book-fishing-online",
+  "status": "200 https://www.upperfarmhenton.co.uk/book-fishing-online",
+  "title": "Online Booking - Upper Farm Fishery, Henton, Chinnor, Oxfordshire",
+  "words": [
+   "availability",
+   "book online",
+   "booking",
+   "reserve"
+  ],
+  "forms": 1,
+  "same_domain": true
+ },
+ {
+  "id": "48",
+  "slug": "panshill-fishery",
+  "type": "prebook",
+  "website": "https://www.panshillfishery.co.uk/",
+  "booking": "https://swimbooker.com/fishery/11667",
+  "status": "200 https://swimbooker.com/fishery/11667",
+  "title": "Swimbooker",
+  "words": [],
+  "forms": 0,
+  "same_domain": false,
+  "site_status": "200 https://www.panshillfishery.co.uk/",
+  "site_links_provider": [
+   "https://swimbooker.com/fishery/11667",
+   "https://swimbooker.com/fishery/11667",
+   "https://swimbooker.com/fishery/11667"
+  ]
+ },
+ {
+  "id": "49",
+  "slug": "orchid-lakes",
+  "type": "prebook",
+  "website": "https://orchid-lakes.co.uk/",
+  "booking": "https://orchid-lakes.co.uk/price-availability/",
+  "status": "ERR SSLError",
+  "same_domain": true
+ },
+ {
+  "id": "56",
+  "slug": "baulking-lake",
+  "type": "group_only",
+  "website": "https://www.embryoangling.org/venue/baulking-lake/",
+  "booking": "https://www.embryoangling.org/venue/baulking-lake/",
+  "status": "200 https://www.embryoangling.org/venue/baulking-lake/",
+  "title": "Baulking Lake - Embryo Angling",
+  "words": [
+   "availability",
+   "basket",
+   "booking",
+   "day ticket"
+  ],
+  "forms": 1,
+  "same_domain": true
+ },
+ {
+  "id": "57",
+  "slug": "partridge-lakes",
+  "type": "prebook",
+  "website": "https://partridgelakes.co.uk/",
+  "booking": "https://partridgelakes.co.uk/shop/day-ticket/",
+  "status": "200 https://partridgelakes.co.uk/shop/day-ticket/",
+  "title": "Day Ticket | Partridge Lakes",
+  "words": [
+   "add to cart",
+   "availability",
+   "booking",
+   "checkout",
+   "day ticket",
+   "day tickets",
+   "purchase",
+   "select a date"
+  ],
+  "forms": 2,
+  "same_domain": true
+ },
+ {
+  "id": "58",
+  "slug": "meadow-view-fisheries",
+  "type": "prebook",
+  "website": "https://meadowviewfisheries.com/",
+  "booking": "https://meadowviewfisheries.com/",
+  "status": "ERR SSLError",
+  "same_domain": true
+ },
+ {
+  "id": "59",
+  "slug": "wrightington-fisheries",
+  "type": "walk_up",
+  "website": "https://emdodd22.wixsite.com/website",
+  "booking": "https://emdodd22.wixsite.com/website",
+  "status": "200 https://emdodd22.wixsite.com/website",
+  "title": "Home | WRIGHTINGTON FISHERIES",
+  "words": [],
+  "forms": 0,
+  "same_domain": true
+ },
+ {
+  "id": "60",
+  "slug": "blundells-fishery",
+  "type": "walk_up",
+  "website": "https://bf.areafish.com/",
+  "booking": "https://bf.areafish.com/",
+  "status": "200 https://bf.areafish.com/",
+  "title": "Blundells Fishery \u2013 Warrington",
+  "words": [
+   "day ticket"
+  ],
+  "forms": 0,
+  "same_domain": true
+ },
+ {
+  "id": "61",
+  "slug": "wigan-daa-scot-lane-new-pond",
+  "type": "walk_up",
+  "website": "https://wigandistrictangling.co.uk/",
+  "booking": "https://wigandistrictangling.co.uk/waters/scot-lane-new-pond/",
+  "status": "403 https://wigandistrictangling.co.uk/waters/scot-lane-new-pond/",
+  "same_domain": true
+ },
+ {
+  "id": "62",
+  "slug": "brookside-fisheries",
+  "type": "walk_up",
+  "website": "https://www.brooksidefisheries.co.uk/",
+  "booking": "https://www.brooksidefisheries.co.uk/our-lakes/",
+  "status": "200 https://www.brooksidefisheries.co.uk/our-lakes/",
+  "title": "Our Lakes | Brookside Fisheries",
+  "words": [
+   "day ticket",
+   "day tickets"
+  ],
+  "forms": 0,
+  "same_domain": true
+ },
+ {
+  "id": "63",
+  "slug": "rosemary-wood-fishery",
+  "type": "walk_up",
+  "website": "https://rwf.areafish.com/",
+  "booking": "https://rwf.areafish.com/",
+  "status": "200 https://rwf.areafish.com/",
+  "title": "Rosemary Wood Fisheries \u2013 Park in England",
+  "words": [
+   "day tickets"
+  ],
+  "forms": 0,
+  "same_domain": true
+ },
+ {
+  "id": "64",
+  "slug": "newbridge-fishing-lakes",
+  "type": "walk_up",
+  "website": "https://newbridgefishinglakes.co.uk/",
+  "booking": "https://newbridgefishinglakes.co.uk/",
+  "status": "202 https://newbridgefishinglakes.co.uk/",
+  "title": "",
+  "words": [],
+  "forms": 0,
+  "same_domain": true
+ },
+ {
+  "id": "65",
+  "slug": "charity-farm-fisheries",
+  "type": "walk_up",
+  "website": "http://www.charityfarm.co.uk/",
+  "booking": "http://www.charityfarm.co.uk/index.php/fishery/coarse-fishing",
+  "status": "200 http://www.charityfarm.co.uk/index.php/fishery/coarse-fishing",
+  "title": "Charity Farm Coarse Fishing Facilities",
+  "words": [
+   "booking",
+   "day ticket",
+   "day tickets"
+  ],
+  "forms": 0,
+  "same_domain": true
+ },
+ {
+  "id": "68",
+  "slug": "shakerley-mere-lymm-ac",
+  "type": "prebook",
+  "website": "https://lymmac.com/",
+  "booking": "https://lymmac.com/day-tickets/",
+  "status": "ERR SSLError",
+  "same_domain": true
+ },
+ {
+  "id": "109",
+  "slug": "bradshaw-hall-fisheries",
+  "type": "walk_up",
+  "website": "https://www.bradshawhallfisheries.co.uk/",
+  "booking": "https://www.bradshawhallfisheries.co.uk/tickets/",
+  "status": "200 https://www.bradshawhallfisheries.co.uk/tickets/",
+  "title": "Tickets - Bradshaw Hall Fisheries",
+  "words": [
+   "day ticket"
+  ],
+  "forms": 0,
+  "same_domain": true
+ },
+ {
+  "id": "110",
+  "slug": "shales-holes-withnell-ac",
+  "type": "walk_up",
+  "website": "https://www.withnell-angling-club.co.uk/",
+  "booking": "https://withnellanglingclub.clubmate.co.uk/memberarea/bookings",
+  "status": "200 https://withnellanglingclub.clubmate.co.uk/Account/Login",
+  "title": "Log in - Withnell Angling Club",
+  "words": [],
+  "forms": 2,
+  "same_domain": false,
+  "site_status": "200 https://www.withnell-angling-club.co.uk/",
+  "site_links_provider": [
+   "https://withnellanglingclub.clubmate.co.uk/memberarea/selectmembership"
+  ]
+ },
+ {
+  "id": "113",
+  "slug": "lymm-dam-bay-malton-ac",
+  "type": "walk_up",
+  "website": "https://baymaltonanglingclub.org.uk/",
+  "booking": "https://baymaltonanglingclub.org.uk/water/lymm-dam/",
+  "status": "200 https://baymaltonanglingclub.org.uk/water/lymm-dam/",
+  "title": "Lymm Dam - Bay Malton Angling Club",
+  "words": [
+   "day ticket",
+   "day tickets",
+   "purchase"
+  ],
+  "forms": 0,
+  "same_domain": true
+ },
+ {
+  "id": "125",
+  "slug": "coole-acres-fishery",
+  "type": "prebook",
+  "website": "https://www.cooleacresfishery.co.uk/",
+  "booking": "https://www.cooleacresfishery.co.uk/",
+  "status": "200 https://www.cooleacresfishery.co.uk/",
+  "title": "Home | Coole Acres Fishery",
+  "words": [
+   "booking"
+  ],
+  "forms": 0,
+  "same_domain": true
+ },
+ {
+  "id": "127",
+  "slug": "hurleston-reservoir-nantwich-as",
+  "type": "prebook",
+  "website": "https://www.nantwichangling.com/",
+  "booking": "https://www.nantwichangling.com/buy-permits/",
+  "status": "200 https://www.nantwichangling.com/buy-permits/",
+  "title": "Buy Permits \u2013 Nantwich Angling",
+  "words": [
+   "day tickets",
+   "purchase"
+  ],
+  "forms": 3,
+  "same_domain": true
+ },
+ {
+  "id": "135",
+  "slug": "elton-reservoir-bury-das",
+  "type": "members_only",
+  "website": "https://www.burydistrictanglingsociety.co.uk/",
+  "booking": "https://www.burydistrictanglingsociety.co.uk/memberships-day-tickets",
+  "status": "200 https://www.burydistrictanglingsociety.co.uk/memberships-day-tickets",
+  "title": "BDAS - Memberships & Day Tickets",
+  "words": [
+   "booking",
+   "day ticket",
+   "day tickets"
+  ],
+  "forms": 0,
+  "same_domain": true
+ },
+ {
+  "id": "136",
+  "slug": "deardens-carp-fishery-bury-das",
+  "type": "members_only",
+  "website": "https://www.burydistrictanglingsociety.co.uk/",
+  "booking": "https://www.burydistrictanglingsociety.co.uk/memberships-day-tickets",
+  "status": "200 https://www.burydistrictanglingsociety.co.uk/memberships-day-tickets",
+  "title": "BDAS - Memberships & Day Tickets",
+  "words": [
+   "booking",
+   "day ticket",
+   "day tickets"
+  ],
+  "forms": 0,
+  "same_domain": true
+ },
+ {
+  "id": "148",
+  "slug": "moss-nook-lake-nc-fisheries",
+  "type": "prebook",
+  "website": "https://ncfisheries.uk/",
+  "booking": "https://ncfisheries.uk/booking-page/",
+  "status": "200 https://ncfisheries.uk/booking-page/",
+  "title": "BOOKING PAGE \u2013 NC Fisheries Ltd",
+  "words": [
+   "availability",
+   "booking",
+   "day tickets",
+   "select a date"
+  ],
+  "forms": 1,
+  "same_domain": true
+ },
+ {
+  "id": "155",
+  "slug": "leeds-liverpool-canal-bridges-80-92-withnell-ac",
+  "type": "prebook",
+  "website": "https://www.withnell-angling-club.co.uk/",
+  "booking": "https://withnellanglingclub.clubmate.co.uk/memberarea/bookings",
+  "status": "200 https://withnellanglingclub.clubmate.co.uk/Account/Login",
+  "title": "Log in - Withnell Angling Club",
+  "words": [],
+  "forms": 2,
+  "same_domain": false,
+  "site_status": "200 https://www.withnell-angling-club.co.uk/",
+  "site_links_provider": [
+   "https://withnellanglingclub.clubmate.co.uk/memberarea/selectmembership"
+  ]
+ },
+ {
+  "id": "159",
+  "slug": "wyreside-lakes",
+  "type": "prebook",
+  "website": "https://www.wyresidelakes.co.uk/",
+  "booking": "https://www.wyresidelakes.co.uk/book?category=fishing",
+  "status": "200 https://www.wyresidelakes.co.uk/book?category=fishing",
+  "title": "Wyreside Lakes",
+  "words": [
+   "book now",
+   "booking"
+  ],
+  "forms": 0,
+  "same_domain": true
+ },
+ {
+  "id": "163",
+  "slug": "pheasants-wood-fishery",
+  "type": "prebook",
+  "website": "https://pheasantswoodfishery.co.uk/",
+  "booking": "https://pheasantswoodfishery.co.uk/booking-form/",
+  "status": "200 https://pheasantswoodfishery.co.uk/booking-form/",
+  "title": "Booking Form - Pheasants Wood Fishery",
+  "words": [
+   "booking"
+  ],
+  "forms": 0,
+  "same_domain": true
+ },
+ {
+  "id": "243",
+  "slug": "shearwater-lake-longleat-estate",
+  "type": "prebook",
+  "website": "https://www.longleat.co.uk/information/fishing",
+  "booking": "https://www.gocatch.fish/profile/1261feb6-b2bb-46ff-9791-0ee17dc81b82",
+  "status": "200 https://www.gocatch.fish/profile/1261feb6-b2bb-46ff-9791-0ee17dc81b82",
+  "title": "Catch | Every cast creates a ripple",
+  "words": [],
+  "forms": 0,
+  "same_domain": false,
+  "site_status": "200 https://www.longleat.co.uk/information/fishing",
+  "site_links_provider": [
+   "https://www.gocatch.fish/profile/1261feb6-b2bb-46ff-9791-0ee17dc81b82",
+   "https://www.gocatch.fish/profile/1261feb6-b2bb-46ff-9791-0ee17dc81b82"
+  ]
+ },
+ {
+  "id": "262",
+  "slug": "sandhurst-lake",
+  "type": "prebook",
+  "website": "https://www.sandhurstlake.co.uk/",
+  "booking": "https://www.sandhurstlake.co.uk/",
+  "status": "200 https://www.sandhurstlake.co.uk/",
+  "title": "Sandhurst Lake Day Ticket Carp Fishery in Yateley",
+  "words": [
+   "availability",
+   "day ticket"
+  ],
+  "forms": 0,
+  "same_domain": true
+ },
+ {
+  "id": "283",
+  "slug": "mere-moor-fishery",
+  "type": "prebook",
+  "website": "https://meremoorfishery.co.uk/",
+  "booking": "https://meremoorfishery.co.uk/booking",
+  "status": "ERR SSLError",
+  "same_domain": true
+ },
+ {
+  "id": "568",
+  "slug": "sibson-fisheries",
+  "type": "walk_up",
+  "website": "https://www.sibsonfisheries.co.uk/",
+  "booking": "https://www.sibsonfisheries.co.uk/book",
+  "status": "200 https://www.sibsonfisheries.co.uk/book",
+  "title": "Book \u2014 Sibson Fisheries",
+  "words": [
+   "add to cart",
+   "availability",
+   "day ticket"
+  ],
+  "forms": 0,
+  "same_domain": true
+ },
+ {
+  "id": "574",
+  "slug": "naseby-reservoir-canal-river-trust",
+  "type": "walk_up",
+  "website": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/our-commercial-fisheries/naseby-reservoir",
+  "booking": "https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/our-commercial-fisheries/naseby-reservoir",
+  "status": "200 https://canalrivertrust.org.uk/things-to-do/fishing/where-to-fish/our-commercial-fisheries/naseby-reservoir",
+  "title": "Naseby Reservoir | Our commercial fisheries | Places to fish",
+  "words": [
+   "day ticket"
+  ],
+  "forms": 1,
+  "same_domain": true
+ },
+ {
+  "id": "626",
+  "slug": "press-manor-fishing-lakes",
+  "type": "walk_up",
+  "website": "https://pressmanorfishinglakes.com/coarse-lake/",
+  "booking": "https://pressmanorfishinglakes.com/book-now/",
+  "status": "200 https://pressmanorfishinglakes.com/book-now/",
+  "title": "Book Fishing & Tuition | Press Manor Fishing Lakes",
+  "words": [
+   "book now",
+   "booking",
+   "day ticket",
+   "day tickets",
+   "purchase"
+  ],
+  "forms": 0,
+  "same_domain": true
+ }
+]

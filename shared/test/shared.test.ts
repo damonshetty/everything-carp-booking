@@ -1,0 +1,14 @@
+import { quote, swimStates, newlyTaken, parseRange, overlaps, addDays, nightsBetween, fmt, gbp, countdown, friendlyError } from '../src';
+const P = [{ venue_id: 1, swim_id: null, kind: 'night', amount_pence: 3000 }, { venue_id: 1, swim_id: null, kind: 'junior', amount_pence: 1500 }, { venue_id: 1, swim_id: null, kind: 'guest', amount_pence: 500 }] as any;
+test('ranges and dates', () => { expect(parseRange('[2027-05-14,2027-05-16)')).toEqual(['2027-05-14', '2027-05-16']); expect(overlaps('[2027-05-14,2027-05-16)', '2027-05-16', '2027-05-17')).toBe(false);
+  expect(overlaps('[2027-05-14,2027-05-16)', '2027-05-15', '2027-05-17')).toBe(true); expect(addDays('2027-03-27', 2)).toBe('2027-03-29'); expect(nightsBetween('2027-03-27', '2027-03-29')).toBe(2);
+  expect(fmt('2027-08-20')).toBe('Fri 20 Aug'); expect(gbp(4550)).toBe('£45.50'); expect(gbp(3000)).toBe('£30'); expect(gbp(null)).toBe('Price not published'); });
+test('quote matches web/db pricing (£0 fee)', () => { const q = quote(P, 2, [{ name: 'J', type: 'junior' }, { name: 'G', type: 'guest' }]); expect(q.total).toBe(10000); expect(q.fee).toBe(0); expect(q.payNow).toBe(10000);
+  expect(quote(P, 2, [{ name: 'J', type: 'junior' }], { depositPercent: 30 })).toMatchObject({ total: 9000, payNow: 2700, payOnArrival: 6300 });
+  expect(quote(P, 1, [{ name: 'A', type: 'angler' }], { exclusive: true, swims: 2 }).total).toBe(9000); });
+test('swim states: expired holds are free, booked beats held', () => { const now = Date.parse('2027-01-01T00:00:00Z'); const sw = [{ id: 'a', is_open: true }, { id: 'b', is_open: true }, { id: 'c', is_open: false }];
+  const rows: any[] = [{ swim_id: 'a', nights: '[2027-05-14,2027-05-16)', state: 'held', expires_at: '2026-12-31T00:00:00Z' }, { swim_id: 'b', nights: '[2027-05-15,2027-05-16)', state: 'held', expires_at: '2027-01-02T00:00:00Z' }, { swim_id: 'b', nights: '[2027-05-14,2027-05-15)', state: 'booked' }];
+  const s = swimStates(sw, rows, '2027-05-14', '2027-05-16', now); expect(s).toEqual({ a: 'free', b: 'booked', c: 'closed' });
+  expect(newlyTaken({ a: 'free', b: 'free' }, { a: 'held', b: 'free' })).toEqual(['a']); });
+test('countdown and friendly errors', () => { expect(countdown('2027-01-01T00:10:00Z', Date.parse('2027-01-01T00:00:01Z')).text).toBe('9:59'); expect(countdown('2027-01-01T00:00:00Z', Date.parse('2027-01-01T00:00:01Z')).text).toBe('Expired');
+  expect(friendlyError({ message: 'swim already held or booked for those nights' }).retry).toBe(false); expect(friendlyError({ message: 'TypeError: Network request failed' }).retry).toBe(true); });

@@ -1,0 +1,4 @@
+import fs from 'node:fs';
+const env = Object.fromEntries(fs.readFileSync(new URL('../.env.test', import.meta.url), 'utf8').split('\n').filter(l => l.includes('=')).map(l => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
+// Only the URL and publishable key go to the browser. The test password stays server-side (read in the API route).
+export default { experimental: { externalDir: true }, env: { NEXT_PUBLIC_SUPABASE_URL: env.SUPABASE_URL, NEXT_PUBLIC_SUPABASE_KEY: env.SUPABASE_PUBLISHABLE_KEY, NEXT_PUBLIC_TEST_MODE: 'on' } };

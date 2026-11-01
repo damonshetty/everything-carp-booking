@@ -1,0 +1,1 @@
+module.exports = { testEnvironment: 'node', roots: ['<rootDir>/../shared/test', '<rootDir>/test'], transform: { '^.+\\.tsx?$': ['ts-jest', { tsconfig: { strict: true, esModuleInterop: true, module: 'commonjs', target: 'ES2020', types: ['jest'] }, diagnostics: { warnOnly: false } }] }, moduleDirectories: ['node_modules', '<rootDir>/node_modules'] };

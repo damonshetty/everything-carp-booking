@@ -1,0 +1,16 @@
+.env*
+*.pem
+*.key
+secrets/
+backups/
+contacts-in-notes*
+node_modules/
+.next/
+dist-web/
+dist-native/
+.expo/
+test-results/
+playwright-report/
+*.tsbuildinfo
+notes-src-backup-nov1/
+mobile/shots/*.tmp

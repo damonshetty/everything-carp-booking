@@ -43,7 +43,7 @@
     "test": "jest",
     "typecheck": "tsc --noEmit",
     "build:web": "EXPO_UNSTABLE_TREE_SHAKING=1 EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH=1 expo export -p web --output-dir dist-web",
-    "serve:web": "serve dist-web -l 8081"
+    "serve:web": "serve dist-web -l tcp://127.0.0.1:8081"
   },
   "private": true
 }

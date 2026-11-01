@@ -1,0 +1,6 @@
+{ "cleanUrls": true, "rewrites": [
+  { "source": "/venue/:slug", "destination": "/venue/[slug].html" },
+  { "source": "/book/:slug", "destination": "/book/[slug].html" },
+  { "source": "/booking/:id", "destination": "/booking/[id].html" },
+  { "source": "/hold/:id", "destination": "/hold/[id].html" } ],
+  "headers": [ { "source": "_expo/static/**", "headers": [ { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" } ] } ] }

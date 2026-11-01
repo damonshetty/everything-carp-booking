@@ -5,8 +5,8 @@ const config: ExpoConfig = {
   name: 'EC Booking (TEST)', slug: 'ec-booking-test', scheme: 'ecbookingtest', version: '0.1.0', orientation: 'portrait', icon: './assets/icon.png', userInterfaceStyle: 'light',
   ios: { bundleIdentifier: 'com.example.ecbooking.test', supportsTablet: false },
   android: { package: 'com.example.ecbooking.test', adaptiveIcon: { backgroundColor: '#1f4d2e', foregroundImage: './assets/android-icon-foreground.png' } },
-  web: { bundler: 'metro', output: 'single', favicon: './assets/favicon.png' },
-  plugins: ['expo-router', 'expo-splash-screen', 'expo-web-browser'], experiments: { typedRoutes: false, tsconfigPaths: true },
+  web: { bundler: 'metro', output: 'static', favicon: './assets/favicon.png' },
+  plugins: [['expo-router', { asyncRoutes: { web: true, default: 'development' } }], 'expo-splash-screen', 'expo-web-browser'], experiments: { typedRoutes: false, tsconfigPaths: true },
   extra: { supabaseUrl: env.SUPABASE_URL, supabaseKey: env.SUPABASE_PUBLISHABLE_KEY, testMode: true, testLoginUrl: process.env.EXPO_PUBLIC_TEST_LOGIN_URL || 'http://localhost:3100/api/test-login' },
 };
 export default config;

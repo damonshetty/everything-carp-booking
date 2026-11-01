@@ -14,15 +14,15 @@ export default function Find() {
     <div>{[['all', 'All'], ['day_ticket', 'Day ticket'], ['members_only', 'Members only']].map(([k, l]) => <button key={k} data-testid={'mode-' + k} className={'tag' + (mode === k ? ' on' : '')} style={{ border: 0 }} onClick={() => setMode(k)}>{l}</button>)}
       <button data-testid="near-me" className={'tag' + (near ? ' on' : '')} style={{ border: 0 }} onClick={nearMe}>Near me</button></div>
     <div>{([[null, 'Nights: any'], ['yes', 'Night fishing'], ['no', 'Day only'], ['unknown', 'Nights unknown']] as const).map(([k, l]) => <button key={String(k)} data-testid={'night-' + (k || 'any')} className={'tag' + (night === k ? ' on' : '')} style={{ border: 0 }} onClick={() => setNight(k)}>{l}</button>)}
-      <button data-testid="filter-bookable" aria-pressed={bookable} className={'tag' + (bookable ? ' on' : '')} style={{ border: 0 }} onClick={() => setBookable(!bookable)}>Bookable</button>
-      <button data-testid="book-online" className={'tag' + (online ? ' on' : '')} style={{ border: 0 }} onClick={() => setOnline(!online)}>Book online</button>{loc && <div className="muted">{loc}</div>}</div>
+      <button data-testid="filter-bookable" aria-pressed={bookable} className={'tag' + (bookable ? ' on' : '')} style={{ border: 0 }} onClick={() => setBookable(!bookable)}>Book here (TEST)</button>
+      <button data-testid="book-online" className={'tag' + (online ? ' on' : '')} style={{ border: 0 }} onClick={() => setOnline(!online)}>Own booking website</button>{loc && <div className="muted">{loc}</div>}</div>
     <div className="card"><b>Available swims for your dates</b><div className="row"><input type="date" aria-label="Arrival date" data-testid="search-arrive" value={arrive} onChange={e => setArrive(e.target.value)} />
       <select aria-label="Number of nights" value={nights} onChange={e => setNights(+e.target.value)}>{[1, 2, 3, 4, 7].map(n => <option key={n} value={n}>{n} night{n > 1 ? 's' : ''}</option>)}</select>
       <select aria-label="Number of anglers" data-testid="search-party" value={party} onChange={e => setParty(+e.target.value)}>{[1, 2, 3, 4].map(n => <option key={n} value={n}>{n} angler{n > 1 ? 's' : ''}</option>)}</select></div>
       <button className="btn sec" data-testid="search-go" onClick={search}>Search available swims</button>{free && <button className="tag" style={{ border: 0 }} onClick={() => { setFree(null); setArrive(''); }}>Clear dates</button>}</div>
     {(list.length > 0 || bookable) && <div className="muted" data-testid="list-count">{list.length} {bookable ? 'bookable ' : ''}TEST venue{list.length !== 1 && 's'} (fake test data)</div>}
     {list.map(v => { const night = prices.find(p => p.venue_id === v.id && p.kind === 'night'); return <Link key={v.id} href={'/venue/' + v.slug} style={{ textDecoration: 'none', color: 'inherit' }}>
-      <div className="card" data-testid={'venue-' + v.slug}><b>{v.name}</b><div className="muted">{v.town}, {v.county}</div><div>Night {gbp(night?.amount_pence)}</div>
+      <div className="card" data-testid={'venue-' + v.slug}><b>{v.name}</b><div className="muted">{v.town}, {v.county}</div><div>Night price: {night?.amount_pence == null ? 'not published' : gbp(night.amount_pence)}</div>
         <span className="tag">{v.booking_mode === 'members_only' ? 'Members only' : 'Day ticket'}</span>{v.bookable ? <span className="tag on" data-testid="label-bookable">Bookable</span> : <span className="tag" data-testid="label-phone">Book by phone/email</span>}
         {free && <span className="tag on">{free[v.id]} swim{free[v.id] > 1 ? 's' : ''} free</span>}</div></Link>; })}
     {!bookable && <><h3 style={{ margin: '14px 0 2px' }}>Venue directory</h3>

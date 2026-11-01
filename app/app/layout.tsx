@@ -1,6 +1,6 @@
 import './globals.css';
 import Tabs from './tabs';
-export const metadata = { title: 'Everything Carp booking (TEST)' };
+export const metadata = { title: { default: 'Everything Carp booking (TEST)', template: '%s · Everything Carp' }, description: 'Find carp fishing venues and book a swim. TEST copy with fake venues and no real payments.' };
 export const viewport = { width: 'device-width', initialScale: 1 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return <html lang="en-GB"><body>

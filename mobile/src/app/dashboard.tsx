@@ -53,7 +53,7 @@ export default function Dash() { const u = useUser(); const [v, setV] = useState
             style={{ width: 44, height: MIN_TAP > 44 ? 44 : MIN_TAP, margin: 1, borderRadius: 6, backgroundColor: CELL[c][0], borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: CELL[c][1], fontWeight: '800' }}>{CELL[c][2]}</Text></Pressable>)}</View>)}</View></ScrollCue>
       <View style={[s.row, { marginTop: 6 }]}><Muted>Key: blank = available · ⏳ held · ✕ booked · ⛔ blocked</Muted></View></Card>
     <Card testID="diary-card"><H2>Add a phone or cash booking</H2><Muted>Uses the swim, date and nights chosen under "Block a swim" below. Same rule as online: no double bookings.</Muted>
-      <Field label="Angler's name" testID="diary-name" value={dn} onChangeText={setDn} placeholder="Angler's name" />
+      <Field label="Lead angler (adult) name" testID="diary-name" value={dn} onChangeText={setDn} placeholder="Adult name only" />
       <View style={s.row}>{(['phone', 'cash'] as const).map(k => <Chip key={k} testID={'diary-' + k} title={k === 'phone' ? 'Phone' : 'Cash'} on={dsrc === k} onPress={() => setDsrc(k)} />)}</View>
       <Btn testID="diary-add" title={`Add ${clean(swims.find(x => x.id === swim)?.name)} · ${fmt(from)} · ${n} night${n > 1 ? 's' : ''}`} disabled={!swim || !dn.trim()} onPress={async () => { setDmsg('');
         const { data, error } = await sb().rpc('diary_add_booking', { p_swim: swim, p_arrive: from, p_depart: addDays(from, n), p_name: dn, p_source: dsrc, p_paid_pence: 0 });

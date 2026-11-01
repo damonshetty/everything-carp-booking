@@ -32,3 +32,10 @@ button.tag{min-height:44px;padding:10px 14px;cursor:pointer;font-size:14px}.tag.
 .stub{border:2px dashed #b03a2e;background:#fff6f5}
 .stack{display:flex;flex-direction:column;gap:6px}
 @media (max-width:480px){.row.dates{flex-direction:column}}
+/* S5: keep the last button clear of the fixed bottom nav (nav height + safe-area inset + gap) */
+:root{--nav-h:52px}
+.tabs{padding-bottom:env(safe-area-inset-bottom)}
+main{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 32px)!important}
+/* S6: brand mascot in every Next header, as on Expo (decorative) */
+header.h{display:flex;align-items:center;gap:10px}
+header.h::before{content:"";flex:0 0 36px;height:36px;background:url(/brand/carp-happy.png) center/contain no-repeat;border-radius:50%}

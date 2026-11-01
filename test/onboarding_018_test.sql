@@ -10,11 +10,12 @@ begin
   perform set_config('role','authenticated',true);
   -- admin resets + prepares a draft; angler A cannot
   execute as_user using ADM; perform test_reset_onboarding();
-  dr := admin_save_draft(900010, '{"lakes":[{"name":"Big Pit","swims":["Peg 1","Peg 2","Peg 3"]}],"prices":{"night":2500,"day":1000},"deposit_percent":25}');
-  execute as_user using A; begin perform admin_save_draft(900010, '{}'); res := res || 'FAIL_angler_draft '; exception when insufficient_privilege then res := res || 'angler_draft_refused '; end;
+  dr := admin_save_draft(900010, '{"lakes":[{"name":"Big Pit","swims":["Peg 1","Peg 2","Peg 3"]}],"prices":{"night":2500,"day":1000},"deposit_percent":25}', 'https://example.com/kingfisher-test', current_date);
+  execute as_user using A; begin perform admin_save_draft(900010, '{}', 'https://example.com/x', current_date); res := res || 'FAIL_angler_draft '; exception when insufficient_privilege then res := res || 'angler_draft_refused '; end;
   execute as_user using OW;
   begin perform claim_test_venue(1); res := res || 'FAIL_real_claim '; exception when insufficient_privilege then res := res || 'real_venue_claim_refused '; end;
   r := claim_test_venue(900010); res := res || 'claim=' || (r->>'ok') || ' ';
+  execute as_user using ADM; perform admin_decide_claim((r->>'claim_id')::uuid, true); execute as_user using OW;  -- 020: claims need approval
   execute as_user using A; r := claim_test_venue(900010); res := res || 'second_claim=' || coalesce(r->>'reason','ok') || ' ';
   execute as_user using OW;
   select count(*) into n from lakes where venue_id = 900010; res := res || 'lakes_before_accept=' || n || ' ';

@@ -36,7 +36,7 @@ export default function Dash() {
       <select data-testid="diary-swim" aria-label="Swim" value={dy.swim || swims[0]?.id || ''} onChange={e => setDy({ ...dy, swim: e.target.value })}>{swims.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
       <div className="row dates"><label>Arrive<input type="date" data-testid="diary-from" value={dy.from} onChange={e => setDy({ ...dy, from: e.target.value })} /></label><label>Leave<input type="date" data-testid="diary-to" value={dy.to} onChange={e => setDy({ ...dy, to: e.target.value })} /></label></div>
       {dy.from && dy.to && <div className="muted">{fmt(dy.from)} to {fmt(dy.to)}</div>}
-      <label>Angler's name<input data-testid="diary-name" value={dy.name} onChange={e => setDy({ ...dy, name: e.target.value })} /></label>
+      <label>Lead angler (adult) name<input data-testid="diary-name" value={dy.name} onChange={e => setDy({ ...dy, name: e.target.value })} /></label>
       <div className="row"><label>How booked<select data-testid="diary-source" value={dy.source} onChange={e => setDy({ ...dy, source: e.target.value })}><option value="phone">Phone</option><option value="cash">Cash</option><option value="email">Email</option><option value="walk_in">Walk-in</option></select></label><label>Paid £<input inputMode="decimal" data-testid="diary-paid" value={dy.paid} onChange={e => setDy({ ...dy, paid: e.target.value })} /></label></div>
       <button className="btn" data-testid="diary-add" disabled={!dy.from || !dy.to} onClick={diary}>Add to diary</button>{dmsg && <div className="muted" role="status" data-testid="diary-msg">{dmsg}</div>}</div>
     <Link className="btn sec" data-testid="import-link" href="/dashboard/import">Import existing bookings (CSV / Excel)</Link>

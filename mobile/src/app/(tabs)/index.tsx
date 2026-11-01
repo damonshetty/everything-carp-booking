@@ -18,7 +18,7 @@ export default function Find() {
     <Field testID="search" label="Search venue, town, county or postcode" placeholder="Venue, town, county or postcode" value={q} onChangeText={setQ} returnKeyType="search" />
     <View style={[s.row, { marginTop: 8 }]} testID="quick-chips"><Chip testID="near-me" title={near ? '✓ Near me' : 'Near me'} on={!!near} onPress={nearMe} label={near ? "✓ Near me, sorted by distance" : "Near me, sort by distance"} />
       <Chip testID="night-yes" title="Night fishing" on={night === 'yes'} onPress={() => setNight(night === 'yes' ? null : 'yes')} />
-      <Chip testID="book-online" title="Book online" on={online} onPress={() => setOnline(!online)} />
+      <Chip testID="book-online" title="Own booking website" on={online} onPress={() => setOnline(!online)} />
       <Chip testID="filters" title={nF ? `Filters (${nF})` : 'Filters'} on={nF > 0} onPress={() => setFOpen(true)} label="More filters" /></View>
     <Modal visible={fOpen} transparent animationType="slide" onRequestClose={() => setFOpen(false)}><Pressable accessibilityLabel="Close filters" onPress={() => setFOpen(false)} style={{ flex: 1, backgroundColor: '#0008' }} />
       <View testID="filters-sheet" accessibilityViewIsModal style={{ backgroundColor: '#fff', padding: 16, borderTopLeftRadius: 20, borderTopRightRadius: 20, borderTopWidth: 4, borderColor: '#f2b632' }}>

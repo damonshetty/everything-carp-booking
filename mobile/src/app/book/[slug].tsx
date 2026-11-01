@@ -7,7 +7,10 @@ export default function Book() {
   const [arrive, setArrive] = useState(p.arrive || addDays(todayISO(), 1)); const [nights, setNights] = useState(+(p.nights || 2)); const depart = addDays(arrive, nights);
   const [sel, setSel] = useState<string | null>(null); const [waitMsg, setWaitMsg] = useState(''); const [pending, setPending] = useState<string | null>(null); const [err, setErr] = useState<{ text: string; retry: boolean } | null>(null); const [taken, setTaken] = useState(''); const [info, setInfo] = useState<string | null>(null);
   useEffect(() => { if (p.change) AsyncStorage.setItem('changeFrom', p.change); }, [p.change]);
+  const checkRef = useRef<any>(null); const [refocus, setRefocus] = useState(false);
   const { rows, live, loadMs, loaded, error: loadErr, retry } = useAvailability(data?.venue.id); /* until the first read lands, swims are not shown (they would all look Available) */ const swims = data?.swims || [];
+  // S2 (fddccdb): after Retry, focus moves to the Checking status instead of dropping to the page
+  useEffect(() => { if (refocus && !loadErr) { setRefocus(false); setTimeout(() => checkRef.current?.focus?.(), 0); } }, [refocus, loadErr]);
   // N3: until loaded every swim is a placeholder 'checking' tile that can't be picked (no layout jump, nothing looks Available)
   const state = useMemo(() => loaded ? swimStates(swims, rows, arrive, depart) : Object.fromEntries(swims.map(x => [x.id, 'checking' as SwimState])) as Record<string, SwimState>, [rows, swims, arrive, depart, loaded]);
   const prev = useRef<Record<string, SwimState>>({}); const prevKey = useRef('');
@@ -32,12 +35,12 @@ export default function Book() {
       {__DEV__ && loadMs != null ? <Muted>Loaded in {loadMs} ms</Muted> : null}</Card>
     {taken ? <View testID="taken" accessibilityLiveRegion="assertive" accessibilityRole="alert" style={{ backgroundColor: C.heldBg, padding: 12, borderRadius: 12, marginBottom: 12 }}><Text style={{ color: C.held, fontWeight: '700', fontSize: 15 }}>⚡ {taken}</Text></View> : null}
     {/* S1: announced to screen readers; S2: error / 10 s timeout with a 44px+ Retry */}
-    {!loaded && !loadErr ? <View testID="checking-availability" accessibilityRole="progressbar" accessibilityLiveRegion="polite" accessibilityLabel="Checking which swims are free"><Loading text="Checking which swims are free…" /></View> : null}
-    {loadErr && !loaded ? <View testID="availability-error" accessibilityRole="alert" accessibilityLiveRegion="assertive" style={{ backgroundColor: C.heldBg, padding: 12, borderRadius: 12, marginBottom: 12 }}><Text style={[s.t, { fontWeight: '700', marginBottom: 8 }]}>Couldn't check which swims are free</Text><Muted>Check your connection, then try again.</Muted><Btn testID="availability-retry" title="Retry" onPress={retry} /></View> : null}
+    {!loaded && !loadErr ? <View ref={checkRef as any} focusable {...({ tabIndex: -1 } as any)} testID="checking-availability" accessibilityRole="progressbar" accessibilityLiveRegion="polite" accessibilityLabel="Checking which swims are free"><Loading text="Checking which swims are free…" /></View> : null}
+    {loadErr && !loaded ? <View testID="availability-error" accessibilityRole="alert" style={{ backgroundColor: C.heldBg, padding: 12, borderRadius: 12, marginBottom: 12 }}><Text style={[s.t, { fontWeight: '700', marginBottom: 8 }]}>Couldn't check which swims are free</Text><Muted>Check your connection, then try again.</Muted><Btn testID="availability-retry" title="Retry" onPress={() => { setRefocus(true); retry(); }} /></View> : null}
     <Text testID="availability-announce" accessibilityLiveRegion="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 }}>{loaded ? 'Swims loaded' : ''}</Text>
     {data.lakes.map(l => { const ls = swims.filter(x => x.lake_id === l.id); const allFree = ls.every(x => state[x.id] === 'free'); return <Card key={l.id}><H2>{l.name}</H2>
       <Svg viewBox="0 0 100 60" style={{ width: '100%', height: 190, backgroundColor: '#cfe3d4', borderRadius: 10 }} accessibilityLabel="Swim map, drawn not to scale"><Ellipse cx="50" cy="30" rx="40" ry="20" fill="#8fc1d8" />
-        {ls.filter(x => x.map_x != null).map(x => { const st = pending === x.id ? 'held' : state[x.id]; return <G key={x.id} accessibilityRole="button" accessibilityLabel={`${x.name.replace(' (TEST)', '')}, ${STATE_LABEL[st]}`} onPress={() => (hap.tap(), setInfo(x.id))}>
+        {ls.filter(x => x.map_x != null).map(x => { const st = pending === x.id ? 'held' : state[x.id]; return <G key={x.id} accessibilityRole="button" accessibilityLabel={`${x.name.replace(' (TEST)', '')}, ${STATE_LABEL[st]}`} onPress={() => { if (st === 'checking') return; hap.tap(); setInfo(x.id); }}>
           <Circle cx={x.map_x!} cy={x.map_y! * 0.6} r="5" fill={st === 'free' ? '#1e7a46' : st === 'held' ? '#e0a100' : st === 'booked' ? C.booked : '#777'} stroke={sel === x.id ? C.gold : '#fff'} strokeWidth={sel === x.id ? 1.8 : 0.8} />
           <SText x={x.map_x!} y={x.map_y! * 0.6 + 1.4} fontSize="4" fontWeight="bold" textAnchor="middle" fill="#fff">{st === 'free' ? '✓' : st === 'held' ? '!' : '✕'}</SText>
           <SText x={x.map_x!} y={x.map_y! * 0.6 + 9} fontSize="3.8" textAnchor="middle" fill={C.text}>{x.name.replace(' (TEST)', '')}</SText></G>; })}</Svg>

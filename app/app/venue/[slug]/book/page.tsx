@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useState, Suspense } from 'react'; import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useMemo, useRef, useState, Suspense } from 'react'; import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { sb, overlaps, addDays, fmt } from '@/lib/sb'; import { useUser } from '@/lib/useUser'; import { useAvailability } from '@/lib/useAvailability';
 const tomorrow = () => addDays(new Date().toISOString().slice(0, 10), 1);
 function Book() {
@@ -11,7 +11,7 @@ function Book() {
   useEffect(() => { sb().from('venues').select('*').eq('slug', slug).single().then(async ({ data }) => { setV(data); if (!data) return;
     setLakes((await sb().from('lakes').select('*').eq('venue_id', data.id).order('name')).data || []); setSwims((await sb().from('swims').select('*').eq('venue_id', data.id).order('name')).data || []); }); }, [slug]);
   useEffect(() => { const c = sp.get('change'); if (c) sessionStorage.setItem('changeFrom', c); }, [sp]);
-  const { rows, live, loaded, error: loadErr, retry } = useAvailability(v?.id);
+  const statusRef = useRef<HTMLDivElement>(null); const { rows, live, loaded, error: loadErr, retry } = useAvailability(v?.id);
   useEffect(() => { setSel(null); }, [arrive, nights]); // N1: a picked swim is cleared when the dates change (as on Expo)
   const state = useMemo(() => { const m: Record<string, string> = {}; if (!loaded) { for (const s of swims) m[s.id] = 'checking'; return m; } for (const s of swims) { const hit = rows.filter(a => a.swim_id === s.id && overlaps(a.nights, arrive, depart) && !(a.state === 'held' && a.expires_at && Date.parse(a.expires_at) < Date.now()));
     m[s.id] = !s.is_open ? 'closed' : hit.find(a => a.state === 'booked') ? 'booked' : hit.find(a => a.state === 'blocked') ? 'blocked' : hit.length ? 'held' : 'free'; } return m; }, [rows, swims, arrive, depart, loaded]);
@@ -29,13 +29,13 @@ function Book() {
       <label>Nights<select data-testid="nights" value={nights} onChange={e => setNights(+e.target.value)}>{[1, 2, 3, 4, 7].map(n => <option key={n}>{n}</option>)}</select></label></div>
       <div className="muted">{fmt(arrive)} to {fmt(depart)} · <span data-testid="live">{live && loaded ? '● Live availability' : '○ checking availability…'}</span></div></div>
     {/* S1: polite screen-reader announcements; S2: failed or >10 s first read shows an error with a 44px Retry */}
-    <div role="status" aria-live="polite" data-testid="availability-status" className={loadErr && !loaded ? '' : 'sr-only'}>{loaded ? 'Swims loaded' : loadErr ? '' : 'Checking which swims are free…'}</div>
+    <div ref={statusRef} tabIndex={-1} role="status" aria-live="polite" data-testid="availability-status" className="sr-only">{loaded ? 'Swims loaded' : loadErr ? '' : 'Checking which swims are free…'}</div>
     {loadErr && !loaded && <div className="err" role="alert" data-testid="availability-error"><b>Couldn't check which swims are free</b><div>Check your connection, then try again.</div>
-      <button className="btn" data-testid="availability-retry" style={{ minHeight: 44, minWidth: 44 }} onClick={retry}>Retry</button></div>}
+      <button className="btn" data-testid="availability-retry" style={{ minHeight: 44, minWidth: 44 }} onClick={() => { retry(); setTimeout(() => statusRef.current?.focus(), 0); }}>Retry</button></div>}
     {lakes.map(l => { const ls = swims.filter(s => s.lake_id === l.id); const allFree = ls.every(s => state[s.id] === 'free'); return <div className="card" key={l.id}><b>{l.name}</b>
       <svg viewBox="0 0 100 60" style={{ width: '100%', background: '#cfe3d4', borderRadius: 10, margin: '8px 0' }} data-testid="swim-map" role="group" aria-label="Swim map, drawn not to scale. You can also pick from the list below.">
         <ellipse cx="50" cy="30" rx="40" ry="20" fill="#8fc1d8" />
-        {ls.filter(s => s.map_x != null).map(s => <g key={s.id} role="button" tabIndex={0} data-testid={'peg-' + s.id} aria-label={`${s.name.replace(' (TEST)', '')}, ${({ free: 'available', held: 'held', booked: 'booked' } as any)[state[s.id]] || 'closed'}`} onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && state[s.id] === 'free' && setSel(s.id)} onClick={() => state[s.id] === 'free' && setSel(s.id)} style={{ cursor: 'pointer' }}>
+        {ls.filter(s => s.map_x != null).map(s => <g key={s.id} role="button" tabIndex={0} data-testid={'peg-' + s.id} aria-label={`${s.name.replace(' (TEST)', '')}, ${({ free: 'available', held: 'held', booked: 'booked', checking: 'checking availability' } as any)[state[s.id]] || 'closed'}`} onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && state[s.id] === 'free' && setSel(s.id)} onClick={() => state[s.id] === 'free' && setSel(s.id)} style={{ cursor: 'pointer' }}>
           <circle cx={s.map_x} cy={s.map_y * 0.6} r="4" fill={state[s.id] === 'free' ? (sel === s.id ? '#1f5135' : '#2e8b57') : state[s.id] === 'held' ? '#e0a100' : '#b03a2e'} stroke="#fff" strokeWidth=".8" />
           <text x={s.map_x} y={s.map_y * 0.6 + 8} fontSize="3.4" textAnchor="middle">{s.name.replace(' (TEST)', '')}</text></g>)}</svg>
       <div className="key" data-testid="map-key"><span className="st free">✓ Available</span><span className="st held">⏳ Held</span><span className="st booked">✕ Booked</span><span className="st blocked">⛔ Closed</span></div><div className="muted">Basic swim map (drawn, not to scale). Tap an available swim.</div>

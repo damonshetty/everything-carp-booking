@@ -112,3 +112,8 @@ RESET
 - availability-load.spec (Expo + Next, 6 tests): polite live region while checking + "Swims loaded" announcement; aborted request -> "Couldn't check which swims are free" + Retry >=44x44px, nothing pickable, Retry recovers; never-answering request -> no error before 8 s, error by ~10 s, Retry recovers.
 - shots.spec: picks any free swim (a random 2035 date had Swim 2 booked from an earlier run).
 - run-all.sh: jest 29/29, tsc app+mobile OK, Expo + Next builds OK, Playwright 53/53.
+
+## 2026-11-01 review fddccdb: S1, S2, N1-N3 (TEST project)
+- Expo map pegs ignore taps while checking (sheet stays closed; control: opens after load). After Retry focus moves to the Checking status (Next status div / Expo checking view).
+- Next pegs say "checking availability"; Next status div stays sr-only during the error; Expo error is role=alert only (no extra assertive region).
+- run-all.sh: jest 29/29, tsc app+mobile OK, Expo + Next builds OK, Playwright 56/56.

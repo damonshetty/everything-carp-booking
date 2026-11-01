@@ -107,3 +107,8 @@ RESET
 - waitlist-swim-id.spec (Expo + Next): failed before the fix (3 swims shown free / pickable while availability was still loading); pass after. join_waitlist p_swim_id and saved swim_id == tapped swim.
 - run-all.sh: jest 29/29, tsc app+mobile OK, Expo + Next builds OK, Playwright 46/46 (incl. A1 next-start forged header -> 404, server.mjs forged stamp overwritten, B1 viewport-bottom and B4 desktop asserts in onb.spec). notfound.spec (B2) 1/1.
 - migration 022 applied. review_020_test: staff_claim note=existing_staff_role_kept, staff_role=staff, staff_claimed_by_null=true; verify=true with gen_random_bytes codes; all other checks unchanged.
+
+## 2026-11-01 review 72cfe73: S1, S2, N1-N3 (TEST project)
+- availability-load.spec (Expo + Next, 6 tests): polite live region while checking + "Swims loaded" announcement; aborted request -> "Couldn't check which swims are free" + Retry >=44x44px, nothing pickable, Retry recovers; never-answering request -> no error before 8 s, error by ~10 s, Retry recovers.
+- shots.spec: picks any free swim (a random 2035 date had Swim 2 booked from an earlier run).
+- run-all.sh: jest 29/29, tsc app+mobile OK, Expo + Next builds OK, Playwright 53/53.

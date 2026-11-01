@@ -6,5 +6,5 @@ export interface Lake { id: string; venue_id: number; name: string; exclusive_al
 export interface Price { venue_id: number; swim_id: string | null; kind: 'night' | 'day' | 'guest' | 'junior'; amount_pence: number; }
 export type AvailState = 'held' | 'booked' | 'blocked';
 export interface Availability { hold_id: string; swim_id: string; venue_id: number; nights: string; state: AvailState; expires_at: string | null; group_id?: string | null; }
-export type SwimState = 'free' | 'held' | 'booked' | 'blocked' | 'closed';
+export type SwimState = 'free' | 'held' | 'booked' | 'blocked' | 'closed' | 'checking'; // checking = availability not loaded yet (never pickable)
 export interface PartyMember { name: string; type: 'angler' | 'junior' | 'guest'; }

@@ -11,7 +11,8 @@ function Book() {
   useEffect(() => { sb().from('venues').select('*').eq('slug', slug).single().then(async ({ data }) => { setV(data); if (!data) return;
     setLakes((await sb().from('lakes').select('*').eq('venue_id', data.id).order('name')).data || []); setSwims((await sb().from('swims').select('*').eq('venue_id', data.id).order('name')).data || []); }); }, [slug]);
   useEffect(() => { const c = sp.get('change'); if (c) sessionStorage.setItem('changeFrom', c); }, [sp]);
-  const { rows, live, loaded } = useAvailability(v?.id);
+  const { rows, live, loaded, error: loadErr, retry } = useAvailability(v?.id);
+  useEffect(() => { setSel(null); }, [arrive, nights]); // N1: a picked swim is cleared when the dates change (as on Expo)
   const state = useMemo(() => { const m: Record<string, string> = {}; if (!loaded) { for (const s of swims) m[s.id] = 'checking'; return m; } for (const s of swims) { const hit = rows.filter(a => a.swim_id === s.id && overlaps(a.nights, arrive, depart) && !(a.state === 'held' && a.expires_at && Date.parse(a.expires_at) < Date.now()));
     m[s.id] = !s.is_open ? 'closed' : hit.find(a => a.state === 'booked') ? 'booked' : hit.find(a => a.state === 'blocked') ? 'blocked' : hit.length ? 'held' : 'free'; } return m; }, [rows, swims, arrive, depart, loaded]);
   async function hold(lakeId?: string) {
@@ -27,6 +28,10 @@ function Book() {
     <div className="card"><div className="row"><label>Arrive<input type="date" data-testid="arrive" value={arrive} min={tomorrow()} onChange={e => setArrive(e.target.value)} /></label>
       <label>Nights<select data-testid="nights" value={nights} onChange={e => setNights(+e.target.value)}>{[1, 2, 3, 4, 7].map(n => <option key={n}>{n}</option>)}</select></label></div>
       <div className="muted">{fmt(arrive)} to {fmt(depart)} · <span data-testid="live">{live && loaded ? '● Live availability' : '○ checking availability…'}</span></div></div>
+    {/* S1: polite screen-reader announcements; S2: failed or >10 s first read shows an error with a 44px Retry */}
+    <div role="status" aria-live="polite" data-testid="availability-status" className={loadErr && !loaded ? '' : 'sr-only'}>{loaded ? 'Swims loaded' : loadErr ? '' : 'Checking which swims are free…'}</div>
+    {loadErr && !loaded && <div className="err" role="alert" data-testid="availability-error"><b>Couldn't check which swims are free</b><div>Check your connection, then try again.</div>
+      <button className="btn" data-testid="availability-retry" style={{ minHeight: 44, minWidth: 44 }} onClick={retry}>Retry</button></div>}
     {lakes.map(l => { const ls = swims.filter(s => s.lake_id === l.id); const allFree = ls.every(s => state[s.id] === 'free'); return <div className="card" key={l.id}><b>{l.name}</b>
       <svg viewBox="0 0 100 60" style={{ width: '100%', background: '#cfe3d4', borderRadius: 10, margin: '8px 0' }} data-testid="swim-map" role="group" aria-label="Swim map, drawn not to scale. You can also pick from the list below.">
         <ellipse cx="50" cy="30" rx="40" ry="20" fill="#8fc1d8" />

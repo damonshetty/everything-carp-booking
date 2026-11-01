@@ -7,7 +7,7 @@ export function swimStates(swims: Pick<Swim, 'id' | 'is_open'>[], rows: Availabi
   return m; }
 /** Swims that were free and just became taken: drives the "swim just got taken" alert + haptic. */
 export function newlyTaken(prev: Record<string, SwimState>, next: Record<string, SwimState>) { return Object.keys(next).filter(k => prev[k] === 'free' && next[k] !== 'free' && next[k] !== 'closed'); }
-export const STATE_LABEL: Record<SwimState, string> = { free: 'Available', held: 'Held', booked: 'Booked', blocked: 'Closed', closed: 'Closed' };
+export const STATE_LABEL: Record<SwimState, string> = { free: 'Available', held: 'Held', booked: 'Booked', blocked: 'Closed', closed: 'Closed', checking: 'Checking availability' };
 /** Friendly, retryable messages for network/DB errors on bad lake signal. */
 export function friendlyError(e: { message?: string; code?: string } | null | undefined): { text: string; retry: boolean } {
   const m = e?.message || ''; if (/already held or booked|23P01|exclusion/i.test(m)) return { text: 'Sorry, that swim was just taken by someone else. Pick another swim.', retry: false };

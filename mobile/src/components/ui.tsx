@@ -41,6 +41,6 @@ export function Carp({ kind, text, testID, children }: { kind: 'empty' | 'loadin
     <Text style={{ marginTop: 8, fontSize: 16, fontWeight: '700', color: C.text, textAlign: 'center' }}>{text}</Text>{children}</View>; }
 export const Loading = ({ text = 'Loading…' }: { text?: string }) => <View style={[s.screen, s.pad]}><Carp kind="loading" text={text} /></View>;
 /** Status pill: colour + icon + word (never colour alone, never "Free"). */
-export function Status({ st, testID, text }: { st: 'free' | 'held' | 'booked' | 'blocked' | 'closed'; testID?: string; text?: string }) {
-  const m = { free: [C.freeBg, '#14532d', '✓', 'Available'], held: [C.heldBg, C.held, '⏳', 'Held'], booked: [C.bookedBg, C.booked, '✕', 'Booked'], blocked: ['#e6e6e6', '#333', '⛔', 'Closed'], closed: ['#e6e6e6', '#333', '⛔', 'Closed'] }[st];
+export function Status({ st, testID, text }: { st: 'free' | 'held' | 'booked' | 'blocked' | 'closed' | 'checking'; testID?: string; text?: string }) {
+  const m = { free: [C.freeBg, '#14532d', '✓', 'Available'], held: [C.heldBg, C.held, '⏳', 'Held'], booked: [C.bookedBg, C.booked, '✕', 'Booked'], blocked: ['#e6e6e6', '#333', '⛔', 'Closed'], closed: ['#e6e6e6', '#333', '⛔', 'Closed'], checking: ['#eef0f2', '#555', '…', 'Checking'] }[st];
   return <View style={{ backgroundColor: m[0], paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, flexDirection: 'row', alignItems: 'center' }}><Text style={{ color: m[1], fontWeight: '800' }} accessible={false}>{m[2]} </Text><Text testID={testID} style={{ color: m[1], fontWeight: '800' }}>{text || m[3]}</Text></View>; }

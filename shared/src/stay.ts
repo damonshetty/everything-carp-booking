@@ -14,7 +14,7 @@ export function freeCancelUntil(arrive: string, freeDays: number, today: string)
 export const freeCancelText = (arrive: string, freeDays: number, today: string) => { const d = freeCancelUntil(arrive, freeDays, today); return d ? `Free cancellation until 23:59 ${fmt(d)}` : 'Free cancellation period has passed for these dates'; };
 /** Status shown on swims: never "Free" (reads like a price). Colour + icon + word, so it isn't colour alone. */
 export const STATUS: Record<SwimState, { label: string; icon: string; tone: 'free' | 'held' | 'booked' | 'closed' }> = {
-  free: { label: 'Available', icon: '✓', tone: 'free' }, held: { label: 'Held', icon: '⏳', tone: 'held' }, booked: { label: 'Booked', icon: '✕', tone: 'booked' },
+  free: { label: 'Available', icon: '✓', tone: 'free' }, held: { label: 'Held', icon: '⏳', tone: 'held' }, booked: { label: 'Booked', icon: '✕', tone: 'booked' }, checking: { label: 'Checking', icon: '…', tone: 'closed' },
   blocked: { label: 'Closed', icon: '⛔', tone: 'closed' }, closed: { label: 'Closed', icon: '⛔', tone: 'closed' } };
 export const MAP_KEY: SwimState[] = ['free', 'held', 'booked', 'closed'];
 /** Swim detail sheet. EXAMPLE data generated from the swim name until venues enter their own; always flagged example:true. */

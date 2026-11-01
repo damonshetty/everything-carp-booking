@@ -19,12 +19,16 @@ test('ticket Add to calendar, then waitlist: B waits, A cancels, B taps first an
   await a.getByTestId('add-calendar').scrollIntoViewIfNeeded(); await a.screenshot({ path: S + 'ticket-calendar.png' });
   const ticketUrl = a.url();
   const b = await as(browser, 'b'); await b.goto(bookUrl); await b.getByTestId('live').waitFor({ timeout: 15000 });
-  const tile = b.getByTestId('swim-' + tid); const box = (await tile.boundingBox())!; expect(box.height).toBeGreaterThanOrEqual(44); await expect(tile).toHaveAttribute('data-state', 'booked'); await tile.click(); await b.getByTestId('swim-sheet').waitFor(); await b.getByTestId('sheet-waitlist').click();
+  const tile = b.getByTestId('swim-' + tid); const box = (await tile.boundingBox())!; expect(box.height).toBeGreaterThanOrEqual(44); await expect(tile).toHaveAttribute('data-state', 'booked'); await expect(tile).toHaveAttribute('role', 'button'); await expect(b.locator('[data-testid^="swim-"][data-state="free"]').first()).toHaveAttribute('role', 'radio'); await tile.click(); await b.getByTestId('swim-sheet').waitFor(); await b.getByTestId('sheet-waitlist').click();
   await expect(b.getByTestId('wait-msg')).toContainText("You're on the waitlist"); await b.screenshot({ path: S + 'waitlist-join.png' });
   await b.goto(B + '/bookings'); await b.getByTestId('waitlist').waitFor({ timeout: 15000 }); await expect(b.getByTestId('waitlist-claim')).toHaveCount(0); await expect(b.getByTestId('waitlist-how')).toContainText('order people joined'); await expect(b.getByTestId('waitlist-pos').first()).toContainText('queue');
   await b.screenshot({ path: S + 'waitlist-waiting.png' });
   await a.goto(ticketUrl); await a.getByTestId('more').click(); await a.getByTestId('cancel').click(); await a.getByTestId('cancel-yes').click(); await a.getByTestId('cancel-msg').waitFor({ timeout: 15000 });
   await b.reload(); await b.getByTestId('waitlist-claim').first().waitFor({ timeout: 20000 }); await expect(b.getByTestId('waitlist-offer').first()).toContainText(/Yours for 30 more min|Yours for 29 more min/); await expect(b.getByTestId('waitlist-freed').first()).toContainText(/Freed (just now|\d+ min ago)/); await b.screenshot({ path: S + 'waitlist-free-now.png' });
+  // Damon's rule: during B's 30-minute window the swim is truly held for B. A sees it as Held and cannot hold it.
+  await a.goto(bookUrl); await a.getByTestId('live').waitFor({ timeout: 15000 }); const at = a.getByTestId('swim-' + tid);
+  await expect(at).toHaveAttribute('data-state', 'held', { timeout: 15000 }); await expect(at).toHaveAttribute('role', 'button');
+  await at.click(); await a.getByTestId('swim-sheet').waitFor(); await expect(a.getByTestId('sheet-hold')).toHaveCount(0); await a.screenshot({ path: S + 'offer-held-for-b.png' });
   await b.getByTestId('waitlist-claim').first().click(); await b.getByTestId('countdown').waitFor({ timeout: 15000 }); await b.screenshot({ path: S + 'waitlist-claimed-hold.png' });
 });
 test('Next ticket page has an Add to calendar button and labelled search inputs', async ({ page }) => {

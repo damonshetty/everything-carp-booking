@@ -23,3 +23,8 @@ test('ics has a Europe/London VTIMEZONE, padded hours, byte folding, address + G
   const unfolded = t.replace(/\r\n /g, ''); expect(unfolded).toContain('•'.repeat(60));
 });
 test('hhmm normalises', () => { expect(hhmm('7:00')).toBe('0700'); expect(hhmm('11:30')).toBe('1130'); expect(hhmm('')).toBe('1200'); expect(hhmm('9')).toBe('0900'); });
+test('ics description shows times as HH:MM', () => {
+  const t = bookingIcs({ ...base, arriveFrom: '7', leaveBy: '11' }).replace(/\r\n /g, '');
+  expect(t).toContain('Arrive from 07:00\\, leave by 11:00');
+  expect(t).not.toContain('leave by 11\\n');
+});

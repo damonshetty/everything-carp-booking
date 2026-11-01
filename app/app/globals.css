@@ -27,3 +27,8 @@ header.h{background:#0d0d0d;color:#f2b632;border-bottom:3px solid #f2b632}
 button.tag{min-height:44px;padding:10px 14px;cursor:pointer;font-size:14px}.tag.on{background:#0d0d0d;color:#f2b632}
 .swim{min-height:56px}.swim.sel{border-color:#0d0d0d;background:#fff8e6}
 .key{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.key span{font-size:12px}
+.prog{height:10px;background:#e6e6e6;border-radius:6px;overflow:hidden;margin:6px 0}.prog>div{height:100%;background:#f2b632}
+.steps{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.steps span{font-size:12px;padding:4px 8px;border-radius:12px;background:#eee;color:#333}.steps span.done{background:#0d0d0d;color:#f2b632}.steps span.cur{outline:2px solid #0d0d0d}
+.stub{border:2px dashed #b03a2e;background:#fff6f5}
+.stack{display:flex;flex-direction:column;gap:6px}
+@media (max-width:480px){.row.dates{flex-direction:column}}

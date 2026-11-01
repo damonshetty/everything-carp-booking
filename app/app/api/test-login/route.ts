@@ -1,6 +1,6 @@
 import fs from 'node:fs'; import path from 'node:path';
 import { createClient } from '@supabase/supabase-js';
-const USERS: Record<string, string> = { a: 'angler-a@example.com', b: 'angler-b@example.com', staff: 'staff-test@example.com' };
+const USERS: Record<string, string> = { a: 'angler-a@example.com', b: 'angler-b@example.com', staff: 'staff-test@example.com', admin: 'admin-test@example.com', owner: 'owner-new@example.com' };
 // CORS only for the Expo web dev/preview server on this same box (localhost).
 const cors = (req: Request) => { const o = req.headers.get('origin') || ''; return /^http:\/\/(localhost|127\.0\.0\.1):(8081|8082|8090)$/.test(o) ? { 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'content-type', Vary: 'Origin' } : {}; };
 export async function OPTIONS(req: Request) { return new Response(null, { status: 204, headers: cors(req) }); }

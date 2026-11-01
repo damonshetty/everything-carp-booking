@@ -1,9 +1,9 @@
 import { ScrollView, Text, Pressable, View } from 'react-native'; import { addDays, fmt, todayISO } from '@shared'; import { C, MIN_TAP } from './ui'; import { ScrollCue } from './ScrollCue'; import { tap } from '@/src/lib/haptics'; import { useState } from 'react'; import { CalendarSheet } from './CalendarSheet';
 /** One-tap date choice for the next 21 days (no date picker needed); arrive can also come from a link. */
 export function DateStrip({ value, onChange, from = addDays(todayISO(), 1) }: { value: string; onChange: (d: string) => void; from?: string }) {
-  const days = Array.from({ length: 21 }, (_, i) => addDays(from, i)); if (value && !days.includes(value)) days.unshift(value);
+  const days = Array.from({ length: 21 }, (_, i) => addDays(from, i)); const far = !!value && !days.includes(value); if (far) days.unshift(value);
   const [cal, setCal] = useState(false);
-  return <View><ScrollCue testID="dates" style={{ marginVertical: 6 }} accessibilityLabel="Arrival date">
+  return <View>{far && <Text testID="chosen-date" style={{ color: C.text, fontWeight: '800', marginTop: 4 }}>Chosen: {fmt(value)} {value.slice(0, 4)}</Text>}<ScrollCue testID="dates" style={{ marginVertical: 6 }} accessibilityLabel="Arrival date">
     {days.map(d => { const [w, n, m] = fmt(d).split(' '); const on = d === value; return <Pressable key={d} testID={'date-' + d} accessibilityRole="button" accessibilityLabel={`Arrive ${fmt(d)}`} accessibilityState={{ selected: on }}
       onPress={() => { tap(); onChange(d); }} style={{ width: 58, minHeight: 64, marginRight: 6, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.green : '#fff', borderWidth: 1, borderColor: on ? C.green : C.line }}>
       <Text style={{ color: on ? '#fff' : C.muted, fontSize: 12, fontWeight: '600' }}>{w}</Text><Text style={{ color: on ? C.gold : C.text, fontSize: 20, fontWeight: '800' }}>{n}</Text><Text style={{ color: on ? '#fff' : C.muted, fontSize: 12 }}>{m}</Text></Pressable>; })}

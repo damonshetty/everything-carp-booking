@@ -16,7 +16,7 @@ export default function Find() {
   const vs = data?.venues || []; const tests = vs.filter(v => (mode === 'all' || v.booking_mode === mode) && (!q || `${v.name} ${v.town} ${v.county} test`.toLowerCase().includes(q.toLowerCase())) && (!free || free[v.id]) && !online && !near && !night);
   const header = <View>
     <Field testID="search" label="Search venue, town, county or postcode" placeholder="Venue, town, county or postcode" value={q} onChangeText={setQ} returnKeyType="search" />
-    <View style={[s.row, { marginTop: 8 }]} testID="quick-chips"><Chip testID="near-me" title={near ? '✓ Near me' : 'Near me'} on={!!near} onPress={nearMe} label="Sort by distance from me" />
+    <View style={[s.row, { marginTop: 8 }]} testID="quick-chips"><Chip testID="near-me" title={near ? '✓ Near me' : 'Near me'} on={!!near} onPress={nearMe} label={near ? "✓ Near me, sorted by distance" : "Near me, sort by distance"} />
       <Chip testID="night-yes" title="Night fishing" on={night === 'yes'} onPress={() => setNight(night === 'yes' ? null : 'yes')} />
       <Chip testID="book-online" title="Book online" on={online} onPress={() => setOnline(!online)} />
       <Chip testID="filters" title={nF ? `Filters (${nF})` : 'Filters'} on={nF > 0} onPress={() => setFOpen(true)} label="More filters" /></View>
@@ -36,7 +36,7 @@ export default function Find() {
     {sErr ? <Err text={sErr} onRetry={search} /> : null}{err && <Err text={data ? `Offline: showing venues saved ${at ? ago(at) : ''}.` : err} onRetry={refresh} testID="list-error" />}
     {recent.length > 0 && !q && <View style={{ marginBottom: 8 }}><Muted>Recent</Muted><View style={s.row}>{recent.map(r => { const v = vs.find(x => x.slug === r); return v ? <Chip key={r} testID={'recent-' + r} title={v.name.replace(/ \(TEST.*\)/, '')} onPress={() => router.push(`/venue/${r}`)} /> : null; })}</View></View>}
     {tests.length > 0 && <><Muted testID="count">{tests.length} bookable TEST venue{tests.length !== 1 ? 's' : ''} (fake data){__DEV__ && firstPaint != null ? ` · shown in ${firstPaint} ms` : ''}</Muted>
-      {tests.map(v => <Pressable key={v.slug} testID={'venue-' + v.slug} accessibilityRole="button" accessibilityLabel={`${v.name}, ${v.town}. ${v.bookable ? 'Book online' : 'Call to book'}. Night ${gbp(nightPrice(data!.prices, v.id))}`} onPress={() => router.push(`/venue/${v.slug}${free ? `?arrive=${arrive}&nights=${nights}` : ''}`)}>
+      {tests.map(v => <Pressable key={v.slug} testID={'venue-' + v.slug} accessibilityRole="button" onPress={() => router.push(`/venue/${v.slug}${free ? `?arrive=${arrive}&nights=${nights}` : ''}`)}>
         <Card style={{ marginTop: 4, borderColor: '#b26b00', borderWidth: 1 }}><Text style={[s.t, { fontWeight: '800' }]}>{v.name}</Text><Muted>{v.town}, {v.county}</Muted><Text style={s.t}>Night {gbp(nightPrice(data!.prices, v.id))}</Text>
           <View style={s.row}><Tag title="TEST" /><Tag title={v.booking_mode === 'members_only' ? 'Members only' : 'Day ticket'} /><Tag title={v.bookable ? 'Book online' : 'Call to book'} tone={v.bookable ? 'free' : 'plain'} />{free && <Tag tone="free" title={`${free[v.id]} swim${free[v.id] > 1 ? 's' : ''} free`} />}</View></Card></Pressable>)}</>}
     <View style={{ marginTop: 10 }}><Text style={[s.t, { fontWeight: '800' }]}>Venue directory</Text>

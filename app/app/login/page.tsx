@@ -12,7 +12,9 @@ function Login() {
     <div className="card"><b>Test users (fake @example.com accounts)</b>
       <button className="btn" data-testid="login-a" onClick={() => test('a')}>Angler A (angler-a@example.com)</button>
       <button className="btn" data-testid="login-b" onClick={() => test('b')}>Angler B (angler-b@example.com)</button>
-      <button className="btn sec" data-testid="login-staff" onClick={() => test('staff')}>Venue staff (staff-test@example.com)</button></div>
+      <button className="btn sec" data-testid="login-staff" onClick={() => test('staff')}>Venue staff (staff-test@example.com)</button>
+      <button className="btn sec" data-testid="login-owner" onClick={() => test('owner')}>New venue owner (owner-new@example.com)</button>
+      <button className="btn sec" data-testid="login-admin" onClick={() => test('admin')}>Admin (admin-test@example.com)</button></div>
     <div className="card"><b>Email magic link</b><div className="muted">Uses Supabase's built-in email, which has low limits on the free plan. Don't enter real addresses in this test build.</div>
       <input placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} /><button className="btn sec" onClick={magic} disabled={!email}>Send magic link</button></div>
     {msg && <div className="muted" data-testid="login-msg">{msg}</div>}</main></>;

@@ -6,7 +6,7 @@ function Book() {
   const { slug } = useParams() as any; const sp = useSearchParams(); const r = useRouter(); const user = useUser();
   const [v, setV] = useState<any>(null); const [lakes, setLakes] = useState<any[]>([]); const [swims, setSwims] = useState<any[]>([]);
   const [arrive, setArrive] = useState(sp.get('arrive') || tomorrow()); const [nights, setNights] = useState(+(sp.get('nights') || 2));
-  const [sel, setSel] = useState<string | null>(null); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
+  const [sel, setSel] = useState<string | null>(null); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false); const [wmsg, setWmsg] = useState('');
   const depart = addDays(arrive, nights);
   useEffect(() => { sb().from('venues').select('*').eq('slug', slug).single().then(async ({ data }) => { setV(data); if (!data) return;
     setLakes((await sb().from('lakes').select('*').eq('venue_id', data.id).order('name')).data || []); setSwims((await sb().from('swims').select('*').eq('venue_id', data.id).order('name')).data || []); }); }, [slug]);
@@ -37,6 +37,10 @@ function Book() {
       {ls.map(s => <button key={s.id} data-testid={'swim-' + s.name.replace(/\W+/g, '-')} className={'swim' + (sel === s.id ? ' sel' : '')} disabled={state[s.id] !== 'free'} onClick={() => setSel(s.id)}>
         <span style={{ textAlign: 'left' }}>{s.name}<br /><span className="muted">{s.notes || `Up to ${s.capacity} angler${s.capacity > 1 ? 's' : ''}`}</span></span>
         <span className={'st ' + state[s.id]} data-testid={'state-' + s.name.replace(/\W+/g, '-')}>{({ free: '✓ Available', held: '⏳ Held', booked: '✕ Booked', blocked: '⛔ Closed', closed: '⛔ Closed' } as any)[state[s.id]]}</span></button>)}
+      {ls.filter(s => state[s.id] === 'held' || state[s.id] === 'booked').map(s => <button key={'w' + s.id} className="btn sec" data-testid={'waitlist-join-' + s.name.replace(/\W+/g, '-')} onClick={async () => {
+        if (!user) { location.href = '/login?next=' + encodeURIComponent(location.pathname + location.search); return; }
+        const { error } = await sb().rpc('join_waitlist', { p_swim_id: s.id, p_arrive: arrive, p_depart: depart }); setWmsg(error ? error.message : `You're on the waitlist for ${s.name.replace(' (TEST)', '')}. See My bookings.`); }}>Join the waitlist for {s.name.replace(' (TEST)', '')}</button>)}
+      {wmsg && <div className="muted" role="status" data-testid="waitlist-msg">{wmsg}</div>}
       {l.exclusive_allowed && <button className="btn sec" data-testid="exclusive" disabled={!allFree || busy} onClick={() => hold(l.id)}>Book whole lake exclusive ({ls.length} swims)</button>}</div>; })}
     {err && <div className="err" data-testid="hold-error">{err}</div>}
     <button className="btn" data-testid="hold" disabled={!sel || busy || state[sel!] !== 'free'} onClick={() => hold()}>{user === null ? 'Sign in to hold this swim' : 'Hold swim for 10 minutes'}</button>

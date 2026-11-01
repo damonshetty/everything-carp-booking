@@ -28,7 +28,7 @@ test('ticket Add to calendar, then waitlist: B waits, A cancels, B taps first an
   // Damon's rule: during B's 30-minute window the swim is truly held for B. A sees it as Held and cannot hold it.
   await a.goto(bookUrl); await a.getByTestId('live').waitFor({ timeout: 15000 }); const at = a.getByTestId('swim-' + tid);
   await expect(at).toHaveAttribute('data-state', 'held', { timeout: 15000 }); await expect(at).toHaveAttribute('role', 'button');
-  await at.click(); await a.getByTestId('swim-sheet').waitFor(); await expect(a.getByTestId('sheet-hold')).toHaveCount(0); await a.keyboard.press('Escape'); await a.goto(bookUrl); await a.getByTestId('live').waitFor(); await expect(a.getByTestId('swim-' + tid)).toHaveAttribute('data-state', 'held'); await a.waitForTimeout(800); await a.screenshot({ path: S + 'offer-held-for-b.png' });
+  await at.click(); await a.getByTestId('swim-sheet').waitFor(); await expect(a.getByTestId('sheet-hold')).toHaveCount(0); await a.keyboard.press('Escape'); await a.goto(bookUrl); await a.getByTestId('live').waitFor(); await expect(a.getByTestId('swim-' + tid)).toHaveAttribute('data-state', 'held'); await expect(a.getByTestId('chosen-date')).toBeVisible(); await a.getByTestId('swim-' + tid).scrollIntoViewIfNeeded(); await a.waitForTimeout(800); await a.screenshot({ path: S + 'offer-held-for-b.png' });
   // Damon: venue staff can override the offer. Staff block the dates -> B's turn is cancelled, B keeps their place.
   const N = 'http://localhost:3100'; const st = await (await browser.newContext()).newPage(); st.setDefaultTimeout(20000);
   await st.goto(N + '/login'); await st.getByTestId('login-staff').click(); await st.waitForURL(u => !u.pathname.startsWith('/login'));

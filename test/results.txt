@@ -102,3 +102,8 @@ RESET
 2026-11-01 (after 020) remote_test: 1 active | 2 REJECTED 23P01 | 3 active adjacent | 4 0 | 5 confirmed fee=0 | 6 REJECTED 23P01 | 7 REJECTED 23P01 | 8 OK | 9 sees test booking | 10 booked/held/blocked | 11 0 | 12 DENIED 42501 | 13 0 (PASS). Script fixed: relative dates, unique PI, scoped reads, now ends in a rollback raise (older runs had left rows behind).
 2026-11-01 (after 020) deadlock_019 two-session re-run: s1/s2 first=notified second=waiting second_release_s=0.00, no deadlock (PASS)
 2026-11-01 11:19 GMT full run-all.sh: jest 29/29, tsc mobile+app OK, Expo + Next builds OK, Playwright 42/42 passed
+
+## 2026-11-01 wrong-swim waitlist fix + review a31b103 A1/A2/B1-B5 (TEST project)
+- waitlist-swim-id.spec (Expo + Next): failed before the fix (3 swims shown free / pickable while availability was still loading); pass after. join_waitlist p_swim_id and saved swim_id == tapped swim.
+- run-all.sh: jest 29/29, tsc app+mobile OK, Expo + Next builds OK, Playwright 46/46 (incl. A1 next-start forged header -> 404, server.mjs forged stamp overwritten, B1 viewport-bottom and B4 desktop asserts in onb.spec). notfound.spec (B2) 1/1.
+- migration 022 applied. review_020_test: staff_claim note=existing_staff_role_kept, staff_role=staff, staff_claimed_by_null=true; verify=true with gen_random_bytes codes; all other checks unchanged.

@@ -39,3 +39,12 @@ main{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 32px)!impo
 /* S6: brand mascot in every Next header, as on Expo (decorative) */
 header.h{display:flex;align-items:center;gap:10px}
 header.h::before{content:"";flex:0 0 36px;height:36px;background:url(/brand/carp-happy.png) center/contain no-repeat;border-radius:50%}
+
+/* B4: desktop (>=900px): readable progress chips and the menu as a top bar instead of a full-width phone tab bar */
+@media (min-width:900px){
+  .steps span{font-size:14px;padding:6px 12px}
+  .tabs{position:sticky;top:0;bottom:auto;left:auto;right:auto;justify-content:center;gap:8px;border-top:0;border-bottom:1px solid #ccd;padding-bottom:0}
+  .tabs a{flex:0 0 auto!important;padding-left:18px;padding-right:18px}
+  main{padding-bottom:32px!important;width:100%;box-sizing:border-box}
+  body{display:flex;flex-direction:column;min-height:100vh}.banner{order:-2}.tabs{order:-1}body>*{width:100%;box-sizing:border-box}
+}

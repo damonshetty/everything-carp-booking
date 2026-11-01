@@ -1,7 +1,17 @@
 import { test, expect } from '@playwright/test'; import fs from 'node:fs'; import path from 'node:path'; import { userPage, rndDate } from './helpers';
 const SHOT = (n: string) => path.join(__dirname, '..', 'shots', 'onb-' + n + '.png');
 // S5: every onboarding step also shot at 1366px desktop width (onb-desk-*.png), then back to the 390px phone view
-const dual = async (p: any, n: string) => { await p.screenshot({ path: SHOT(n), fullPage: true }); await p.setViewportSize({ width: 1366, height: 900 }); await p.screenshot({ path: SHOT('desk-' + n), fullPage: true }); await p.setViewportSize({ width: 390, height: 844 }); };
+// B1: plus a real-viewport 390x844 shot scrolled to the bottom (onb-vp-*.png, not full-page), asserting the last button in main clears the fixed menu.
+// B4: at 1366px the menu is a top bar (not a bottom phone bar) and the progress chips are at least 14px.
+const dual = async (p: any, n: string) => { await p.screenshot({ path: SHOT(n), fullPage: true });
+  await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(150); await p.screenshot({ path: SHOT('vp-' + n) });
+  const g = await p.evaluate(() => { const nav = document.querySelector('nav.tabs')!.getBoundingClientRect(); const bs = [...document.querySelectorAll('main button, main a.btn')].filter(b => (b as HTMLElement).offsetParent); const last = bs.length ? bs[bs.length - 1].getBoundingClientRect() : null; return { navTop: nav.top, lastBottom: last ? last.bottom : 0 }; });
+  expect(g.lastBottom, 'last button clears the menu on ' + n).toBeLessThanOrEqual(g.navTop);
+  await p.setViewportSize({ width: 1366, height: 900 }); await p.evaluate(() => window.scrollTo(0, 0));
+  const d = await p.evaluate(() => ({ navTop: document.querySelector('nav.tabs')!.getBoundingClientRect().top, navW: document.querySelector('nav.tabs')!.getBoundingClientRect().width, chip: parseFloat(getComputedStyle(document.querySelector('.steps span') || document.body).fontSize) }));
+  expect(d.navTop, 'desktop menu at top').toBeLessThan(120); if (await p.locator('.steps span').count()) expect(d.chip).toBeGreaterThanOrEqual(14);
+  await p.screenshot({ path: SHOT('desk-' + n), fullPage: true }); await p.setViewportSize({ width: 390, height: 844 }); };
+const _unused_old_dual = async (p: any, n: string) => { await p.screenshot({ path: SHOT(n), fullPage: true }); await p.setViewportSize({ width: 1366, height: 900 }); await p.screenshot({ path: SHOT('desk-' + n), fullPage: true }); await p.setViewportSize({ width: 390, height: 844 }); };
 const env = Object.fromEntries(fs.readFileSync(path.join(__dirname, '..', '..', '.env.test'), 'utf8').split('\n').filter(l => l.includes('=')).map(l => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
 
 test('admin prefill draft → owner onboarding wizard with save-and-finish-later → diary mode bookings', async ({ browser }) => {

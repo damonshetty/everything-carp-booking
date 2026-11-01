@@ -32,7 +32,7 @@ begin
   perform set_config('role','authenticated',true); execute as_user using S; r := claim_test_venue(900002); c2 := (r->>'claim_id')::uuid;
   execute as_user using A; begin perform admin_decide_claim(c2, true); res := res || 'FAIL_angler_decide '; exception when insufficient_privilege then res := res || 'angler_decide_refused '; end;
   execute as_user using ADM; r := admin_decide_claim(c2, true); res := res || 'staff_claim=' || r::text || ' '; perform set_config('role','postgres',true);
-  res := res || 'staff_role=' || coalesce(((select role from venue_staff where venue_id = 900002 and user_id = S))::text, 'NULL') || ' '; perform set_config('role','authenticated',true); execute as_user using ADM;
+  res := res || 'staff_role=' || coalesce(((select role from venue_staff where venue_id = 900002 and user_id = S))::text, 'NULL') || ' '; res := res || 'staff_claimed_by_null=' || coalesce(((select claimed_by is null from venues where id = 900002))::text, 'NULL') || ' '; perform set_config('role','authenticated',true); execute as_user using ADM;
   select string_agg(action, '>' order by id) into t from venue_claim_log where claim_id = c; res := res || 'log=' || coalesce((t)::text, 'NULL') || ' ';
   res := res || 'log_has_actor_time=' || coalesce(((select bool_and(actor is not null and at is not null) from venue_claim_log where claim_id = c))::text, 'NULL') || ' ';
   -- M3: stub payouts (charges off) -> online finish refused; direct bookable refused; fixtures OK; removing prices un-books

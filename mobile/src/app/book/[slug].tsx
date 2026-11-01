@@ -7,7 +7,7 @@ export default function Book() {
   const [arrive, setArrive] = useState(p.arrive || addDays(todayISO(), 1)); const [nights, setNights] = useState(+(p.nights || 2)); const depart = addDays(arrive, nights);
   const [sel, setSel] = useState<string | null>(null); const [waitMsg, setWaitMsg] = useState(''); const [pending, setPending] = useState<string | null>(null); const [err, setErr] = useState<{ text: string; retry: boolean } | null>(null); const [taken, setTaken] = useState(''); const [info, setInfo] = useState<string | null>(null);
   useEffect(() => { if (p.change) AsyncStorage.setItem('changeFrom', p.change); }, [p.change]);
-  const { rows, live, loadMs } = useAvailability(data?.venue.id); const swims = data?.swims || [];
+  const { rows, live, loadMs, loaded } = useAvailability(data?.venue.id); /* until the first read lands, swims are not shown (they would all look Available) */ const swims = data?.swims || [];
   const state = useMemo(() => swimStates(swims, rows, arrive, depart), [rows, swims, arrive, depart]);
   const prev = useRef<Record<string, SwimState>>({}); const prevKey = useRef('');
   useEffect(() => { const key = arrive + depart; if (prevKey.current === key && pending == null) { const gone = newlyTaken(prev.current, state);
@@ -25,12 +25,12 @@ export default function Book() {
   const selName = swims.find(x => x.id === sel)?.name.replace(' (TEST)', '');
   return <View style={s.screen}><Stack.Screen options={{ title: data.venue.name.replace(/ \(TEST.*\)/, '') }} /><ScrollView contentContainerStyle={[s.pad, { paddingBottom: 120 }]}>
     <Card><DateStrip value={arrive} onChange={d => { setArrive(d); setSel(null); }} /><View style={[s.row, { justifyContent: 'space-between' }]}><Stepper testID="nights" value={nights} onChange={n => { setNights(n); setSel(null); }} unit="nights" />
-      <Text testID="live" accessibilityLabel={live ? 'Live availability on' : 'Connecting to live availability'} style={{ color: live ? C.free : C.muted, fontWeight: '700' }}>{live ? '● Live' : '○ connecting…'}</Text></View>
+      <Text testID="live" accessibilityLabel={live && loaded ? 'Live availability on' : 'Connecting to live availability'} style={{ color: live ? C.free : C.muted, fontWeight: '700' }}>{live && loaded ? '● Live' : '○ checking…'}</Text></View>
       <View testID="stay-times" accessibilityLabel={`${arriveText(arrive, stay)}. ${leaveText(depart, stay)}.`} style={{ backgroundColor: C.goldSoft, borderRadius: 10, padding: 10, marginTop: 8 }}>
         <Text style={[s.t, { fontWeight: '700' }]}>🕛 {arriveText(arrive, stay)}</Text><Text style={[s.t, { fontWeight: '700' }]}>🏁 {leaveText(depart, stay)}</Text></View>
       {__DEV__ && loadMs != null ? <Muted>Loaded in {loadMs} ms</Muted> : null}</Card>
     {taken ? <View testID="taken" accessibilityLiveRegion="assertive" accessibilityRole="alert" style={{ backgroundColor: C.heldBg, padding: 12, borderRadius: 12, marginBottom: 12 }}><Text style={{ color: C.held, fontWeight: '700', fontSize: 15 }}>⚡ {taken}</Text></View> : null}
-    {data.lakes.map(l => { const ls = swims.filter(x => x.lake_id === l.id); const allFree = ls.every(x => state[x.id] === 'free'); return <Card key={l.id}><H2>{l.name}</H2>
+    {!loaded ? <View testID="checking-availability"><Loading text="Checking which swims are free…" /></View> : data.lakes.map(l => { const ls = swims.filter(x => x.lake_id === l.id); const allFree = ls.every(x => state[x.id] === 'free'); return <Card key={l.id}><H2>{l.name}</H2>
       <Svg viewBox="0 0 100 60" style={{ width: '100%', height: 190, backgroundColor: '#cfe3d4', borderRadius: 10 }} accessibilityLabel="Swim map, drawn not to scale"><Ellipse cx="50" cy="30" rx="40" ry="20" fill="#8fc1d8" />
         {ls.filter(x => x.map_x != null).map(x => { const st = pending === x.id ? 'held' : state[x.id]; return <G key={x.id} accessibilityRole="button" accessibilityLabel={`${x.name.replace(' (TEST)', '')}, ${STATE_LABEL[st]}`} onPress={() => (hap.tap(), setInfo(x.id))}>
           <Circle cx={x.map_x!} cy={x.map_y! * 0.6} r="5" fill={st === 'free' ? '#1e7a46' : st === 'held' ? '#e0a100' : st === 'booked' ? C.booked : '#777'} stroke={sel === x.id ? C.gold : '#fff'} strokeWidth={sel === x.id ? 1.8 : 0.8} />

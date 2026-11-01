@@ -10,6 +10,7 @@ test('ticket Add to calendar, then waitlist: B waits, A cancels, B taps first an
   await a.getByTestId('book-now').click(); await a.getByTestId('live').waitFor({ timeout: 15000 });
   const arrive = new Date(Date.now() + (1100 + Math.floor(Math.random() * 300)) * 864e5).toISOString().slice(0, 10);
   const bookUrl = a.url().split('?')[0] + `?arrive=${arrive}&nights=2`; await a.goto(bookUrl); await a.getByTestId('live').waitFor({ timeout: 15000 });
+  await expect(a.getByTestId("checking-availability")).toHaveCount(0, { timeout: 15000 }); // read the tile only after the first availability load
   const swim = a.locator('[data-testid^="swim-"][data-state="free"]').first(); const tid = (await swim.getAttribute('data-testid'))!.slice(5);
   await swim.click(); await a.getByTestId('sheet-hold').click(); await a.getByTestId('countdown').waitFor({ timeout: 15000 });
   await a.getByTestId('test-confirm').click(); await a.getByTestId('confirmed').waitFor({ timeout: 15000 });

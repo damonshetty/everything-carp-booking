@@ -144,3 +144,10 @@ S1 migration 027: in run_retention, a cancel or timeout (57014) is now re-raised
 S2: retention_status() returns stale for a job with no record. The admin page shows a red "Couldn't load retention status" when the fetch fails, and the page also treats a missing job as stale (new Playwright test).
 Test dates: each spec file has its own 9-year band from 2040 (helpers fileDate). If a hold is refused, the test retries another date. After each file runs, test_cleanup_range (test mode, caller's own rows only) cleans up its bookings, holds and waitlist entries. A global setup also clears the test users' bookings for the next 60 days. Migration 028 is the cleanup RPC.
 waitlist-swim-id --repeat-each 5: 10/10. Full: jest 34/34, tsc OK, expo/next builds OK, Playwright 66/66.
+
+== 2026-11-02 ~05:05 GMT, review 072c327 (TEST only, nothing sent)
+L1 migration 029: a fresh database gets test_mode='off' and environment='production'. A guard trigger refuses test_mode='on' unless environment='test', and private.require_test_mode() checks both. The TEST project is switched on only by the separate test/seed_test_project.sql step (applied here). PROD: leave out or keep disabled the test functions from 003, 027 and 028; they refuse to run when test mode is off.
+S1: test_cleanup_range only works for accounts in private.test_users (the five test accounts, added by the seed); anyone else gets 42501. Date floor: from 30 days ago, max ~10-year range. Allowlisted accounts may clear near dates (the 60-day pre-clear); nobody else can call it.
+S2: the test runner checks each cleanup response and logs counts per account. A failure fails the global setup or the file's afterAll.
+Revokes and grants are in 029. review_029_test: guard_env_refused guard_on_refused off_refused allowlisted_ok old_range_refused not_allowlisted_refused.
+Full: jest 34/34, tsc OK, expo/next OK, Playwright 66/66.

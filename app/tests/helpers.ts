@@ -13,16 +13,23 @@ const bandYear = (file: Band) => 2040 + BANDS.indexOf(file) * 9;
 export const fileDate = (file: Band, sub = 0) => rndDate(bandYear(file) + (sub % 9));
 import fs from 'node:fs'; import path from 'node:path';
 const env = Object.fromEntries(fs.readFileSync(path.join(__dirname, '..', '..', '.env.test'), 'utf8').split('\n').filter(l => l.includes('=')).map(l => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
-export async function cleanupBand(file: Band) { await cleanupRange(`${bandYear(file)}-01-01`, `${bandYear(file) + 9}-01-01`); }
-export async function cleanupRange(from: string, to: string) {
+export async function cleanupBand(file: Band) { return cleanupRange(`${bandYear(file)}-01-01`, `${bandYear(file) + 9}-01-01`); }
+// Returns failures; logs counts per account. Callers decide whether a failure should fail the run.
+export async function cleanupRange(from: string, to: string): Promise<string[]> {
+  const failures: string[] = [];
   for (const who of ['a', 'b', 'staff', 'admin', 'owner']) {
     try { const t = (await (await fetch('http://localhost:3100/api/test-login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ who }) })).json()).access_token;
-      await fetch(env.SUPABASE_URL + '/rest/v1/rpc/test_cleanup_range', { method: 'POST', headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, authorization: 'Bearer ' + t, 'content-type': 'application/json' },
+      const r = await fetch(env.SUPABASE_URL + '/rest/v1/rpc/test_cleanup_range', { method: 'POST', headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, authorization: 'Bearer ' + t, 'content-type': 'application/json' },
         body: JSON.stringify({ p_from: from, p_to: to }) });
-    } catch { /* clean-up is best effort */ }
+      const body = await r.json().catch(() => null);
+      if (r.status !== 200) failures.push(`${who}: HTTP ${r.status} ${body?.message ?? ''}`);
+      else console.log(`[cleanup ${from}..${to}] ${who}: ${body.bookings_cancelled} bookings, ${body.holds_released} holds, ${body.waitlist_left} waitlist`);
+    } catch (e: any) { failures.push(`${who}: ${e?.message ?? e}`); }
   }
+  if (failures.length) console.error(`[cleanup ${from}..${to}] FAILED: ` + failures.join('; '));
+  return failures;
 }
-export const cleanAfter = (t: { afterAll: (fn: () => Promise<void>) => void }, file: Band) => t.afterAll(async () => { await cleanupBand(file); });
+export const cleanAfter = (t: { afterAll: (fn: () => Promise<void>) => void }, file: Band) => t.afterAll(async () => { const f = await cleanupBand(file); if (f.length) throw new Error('test clean-up failed: ' + f.join('; ')); });
 
 // A date guaranteed clear for one swim: read the live dashboard calendar (swim_availability) and pick the first free night pair in that month.
 export async function clearDate(page: Page, swimLabel: string | RegExp, month: string, nights = 1) {

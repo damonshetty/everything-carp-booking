@@ -28,7 +28,7 @@ Code note: Damon approved the test-build opt-in and the 12-month removal on 1 No
 ## Sharing
 - **The venue you book with:** it sees your name, party names and booking details. Venues never see your marketing choice.
 - **Stripe** (payments, later): it handles card details. We never see or store card numbers.
-- **Supabase** (our database and hosting, processor). Region: [DAMON - confirm] (the test project is in AWS eu-west-2, London; confirm for the live project and Supabase's sub-processors). International transfers: [DAMON – confirm none, or list them with safeguards].
+- **Supabase** (our database and hosting, processor). Region: [DAMON - confirm: London, AWS eu-west-2 (the test project's region); check the live project and Supabase's sub-processors]. International transfers: [DAMON – confirm none, or list them with safeguards].
 - **Email/text provider** (later, processor): [DAMON – to name].
 - We don't sell your data.
 

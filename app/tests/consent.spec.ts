@@ -82,3 +82,12 @@ test('Admin S2: retention alerts section on the admin page (internal, never sent
   await login(page, 'admin'); await page.goto(N + '/admin/setup'); await expect(page.getByTestId('ops-alerts')).toContainText('System alerts (internal, never sent)', { timeout: 15000 });
   await page.getByTestId('ops-alerts').scrollIntoViewIfNeeded(); await page.screenshot({ path: 'shots/consent-07-admin-alerts.png' });
 });
+
+test('Admin S1: a retention job with no success in 36h shows as an error; a fresh one shows OK', async ({ page }) => {
+  const now = new Date().toISOString(), old = new Date(Date.now() - 37 * 3600e3).toISOString();
+  await page.route('**/rest/v1/rpc/retention_status', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([
+    { job: 'bookings', last_ok_at: now, last_error_at: null, last_error: null, stale: false }, { job: 'other', last_ok_at: old, last_error_at: old, last_error: 'canceling statement due to statement timeout', stale: true }]) }));
+  await login(page, 'admin'); await page.goto(N + '/admin/setup');
+  await expect(page.getByTestId('retention-run-other')).toContainText('has not finished successfully in the last 36 hours', { timeout: 15000 }); await expect(page.getByTestId('retention-run-other')).toHaveClass(/err/);
+  await expect(page.getByTestId('retention-run-bookings')).toContainText('OK'); await page.getByTestId('ops-alerts').scrollIntoViewIfNeeded(); await page.screenshot({ path: 'shots/consent-08-admin-stale.png' });
+});

@@ -133,3 +133,8 @@ RESET
 - review_025_test.sql (rolled back): default_exempt=off [abc]=12 [0]=12 [-1]=12 [999]=12 [12m]=12 []=12 [6]=6 [24]=24 [1]=1 warnings=6 missing_exempt_A=NULL run=true/true (failed step recorded, other step still ran) error_alert=true angler_sees_alerts=0 admin_sees_alerts=true cron=retention-nightly
 - consent_023 + review_024 re-run (set exempt 'on' explicitly to test that path): all checks unchanged.
 - run-all.sh: jest 34/34, tsc app+mobile OK, Expo + Next builds OK, Playwright 64/64 (adds admin alerts section, 44px Open Account).
+
+## 2026-11-02 review f907ab2 (migration 026, TEST project)
+- review_026_test.sql (rolled back): dedupe_same_key=1 other_key=2 both_failed=true warning_survived=true errors=2 last_ok_not_moved=true timeout_caught=true (57014) bookings_ok_after=true fresh_stale=false old37h=true never=true angler_refused
+- review_025 re-run: unchanged except warnings=1 (same key now de-duplicated per day, expected).
+- run-all.sh: jest 34/34, tsc app+mobile OK, Expo + Next builds OK, Playwright 64/65; the 1 fail = waitlist-swim-id Expo setup create_hold 400 (random date already held, old flake), rerun 4/4 pass.

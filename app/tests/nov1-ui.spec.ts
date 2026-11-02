@@ -20,7 +20,7 @@ test('Find: no timing readout, 3 quick chips + Filters sheet, month calendar', a
 test('swim sheet hides example data; hold timer explains 0; cancel behind menu with refund', async ({ page }) => {
   test.setTimeout(90000);
   await page.goto(B + '/login'); await page.getByTestId('login-a').click(); await page.waitForTimeout(3000);
-  await page.goto(B + '/'); const card = page.locator('[data-testid^="venue-"]', { hasText: 'Book online' }).first(); await card.click();
+  await page.goto(B + '/'); const card = page.locator('[data-testid^="venue-"]', { hasText: 'Bookable' }).first(); await card.click();
   await expect(page.locator('body')).not.toContainText('placeholder'); await page.getByTestId('book-now').click(); await page.getByTestId('live').waitFor({ timeout: 15000 });
   // own date band (not today's nights, which other tests and earlier runs fill up)
   await page.goto(page.url().split('?')[0] + `?arrive=${fileDate('nov1-ui', Math.floor(Math.random() * 9))}&nights=1`); await page.getByTestId('live').waitFor({ timeout: 15000 }); await expect(page.getByTestId('checking-availability')).toHaveCount(0, { timeout: 15000 });

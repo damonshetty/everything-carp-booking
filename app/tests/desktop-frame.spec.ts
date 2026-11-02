@@ -18,7 +18,7 @@ test('desktop frame flow', async ({ page: top }) => {
   await page.waitForTimeout(3000);
   await page.screenshot({ path: S + '04-login.png' });
   await page.goto(B + '/'); await page.locator('[data-testid^="venue-"]').first().waitFor();
-  const card = page.locator('[data-testid^="venue-"]', { hasText: 'Book online' }).first();
+  const card = page.locator('[data-testid^="venue-"]', { hasText: 'Bookable' }).first();
   await (await card.count() ? card : page.locator('[data-testid^="venue-"]').first()).click();
   await page.getByTestId('book-now').waitFor();
   await page.screenshot({ path: S + '05-venue.png' });

@@ -32,7 +32,7 @@ test('Expo app: checkbox off by default, ticking stores consent, Account switch 
   await p.goto(E + '/login'); await p.getByTestId('login-b').click(); await p.waitForTimeout(3000);
   const sw = () => p.getByTestId('account-marketing').locator('input');
   await p.goto(E + '/account'); await p.getByTestId('account-marketing').waitFor(); await expect(sw()).toBeEnabled(); if (await sw().isChecked()) { await sw().click(); await expect(sw()).not.toBeChecked(); }
-  await p.goto(E + '/'); await p.locator('[data-testid^="venue-"]', { hasText: 'Book online' }).first().click(); await p.getByTestId('book-now').click(); await p.getByTestId('live').waitFor({ timeout: 15000 });
+  await p.goto(E + '/'); await p.locator('[data-testid^="venue-"]', { hasText: 'Bookable' }).first().click(); await p.getByTestId('book-now').click(); await p.getByTestId('live').waitFor({ timeout: 15000 });
   await p.goto(p.url().split('?')[0] + `?arrive=${future()}&nights=1`); await p.getByTestId('live').waitFor(); await expect(p.getByTestId('checking-availability')).toHaveCount(0, { timeout: 15000 });
   await p.locator('[data-testid^="swim-"][data-state="free"]').first().click(); await p.getByTestId('sheet-hold').click(); await p.getByTestId('countdown').waitFor({ timeout: 15000 });
   const o = p.getByTestId('marketing-optin'); await expect(o).toHaveAttribute('aria-checked', 'false'); await expect(o).toContainText('Send me news and offers from Everything Carp');
@@ -66,7 +66,7 @@ test('Expo S2 + S6: save failure after booking is shown with an Account button; 
   test.setTimeout(150000); const p = await (await browser.newContext(mob)).newPage(); p.setDefaultTimeout(20000);
   await p.goto(E + '/login'); await p.getByTestId('login-b').click(); await p.waitForTimeout(3000);
   await p.route('**/rest/v1/rpc/set_marketing_consent', r => r.fulfill({ status: 500, body: '{"message":"test failure"}', contentType: 'application/json' }));
-  await p.goto(E + '/'); await p.locator('[data-testid^="venue-"]', { hasText: 'Book online' }).first().click(); await p.getByTestId('book-now').click(); await p.getByTestId('live').waitFor({ timeout: 15000 });
+  await p.goto(E + '/'); await p.locator('[data-testid^="venue-"]', { hasText: 'Bookable' }).first().click(); await p.getByTestId('book-now').click(); await p.getByTestId('live').waitFor({ timeout: 15000 });
   await p.goto(p.url().split('?')[0] + `?arrive=${future()}&nights=1`); await p.getByTestId('live').waitFor(); await expect(p.getByTestId('checking-availability')).toHaveCount(0, { timeout: 15000 });
   await p.locator('[data-testid^="swim-"][data-state="free"]').first().click(); await p.getByTestId('sheet-hold').click(); await p.getByTestId('countdown').waitFor({ timeout: 15000 });
   await p.getByTestId('marketing-optin').click(); await p.getByTestId('test-confirm').click(); await p.getByTestId('confirmed').waitFor({ timeout: 15000 });

@@ -7,12 +7,12 @@ export { expect };
 
 // Each spec file gets its own non-overlapping 9-year date band (from 2040), so files never compete for the same nights.
 // Inside a band, `sub` (0-8) gives a test its own year. Bookings/holds made in a band are cleaned up after the file runs.
-const BANDS = ['booking', 'consent', 'cyc', 'import-shots', 'import', 'nextweb', 'onb', 'shots', 'waitlist-swim-id', 'nov1-ui', 'availability-load'] as const;
+const BANDS = ['booking', 'consent', 'cyc', 'import-shots', 'import', 'nextweb', 'onb', 'shots', 'waitlist-swim-id', 'nov1-ui', 'availability-load', 'builder'] as const;
 export type Band = typeof BANDS[number];
 const bandYear = (file: Band) => 2040 + BANDS.indexOf(file) * 9;
 export const fileDate = (file: Band, sub = 0) => rndDate(bandYear(file) + (sub % 9));
 import fs from 'node:fs'; import path from 'node:path';
-const env = Object.fromEntries(fs.readFileSync(path.join(__dirname, '..', '..', '.env.test'), 'utf8').split('\n').filter(l => l.includes('=')).map(l => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
+export const env: Record<string, string> = Object.fromEntries(fs.readFileSync(path.join(__dirname, '..', '..', '.env.test'), 'utf8').split('\n').filter(l => l.includes('=')).map(l => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
 export async function cleanupBand(file: Band) { return cleanupRange(`${bandYear(file)}-01-01`, `${bandYear(file) + 9}-01-01`); }
 // Returns failures; logs counts per account. Callers decide whether a failure should fail the run.
 export async function cleanupRange(from: string, to: string): Promise<string[]> {

@@ -170,3 +170,10 @@ S1: environment='test' is set by hand on the TEST project (new test/set_environm
 S2: added two checklist build items: online booking only when venue_ready / charges_enabled, with the 020 guards kept and tested on prod; claim verification and approval before real claims. N1: the import.spec Live check now waits 15s. N2: corrected the checklist's test-login wording (testLoginAllowed + socket stamp).
 SQL: 029, 030 and 031 tests pass; 031 adds seed_missing_refused.
 Full: jest 34/34, tsc OK, expo/next OK, Playwright 65/66. mobile.spec timed out waiting for book-now in a slow run (11.4m); re-run 2x: 2/2.
+
+== 2026-11-02 ~16:40 GMT, booking-builder items 1, 3, 5 (TEST only, nothing sent)
+Already there: Next "Book here (TEST)" filter, Bookable/Book by phone/email badges, list count; angler /outbox page; 018 outbox trigger (confirmation + reminder, no sends).
+New: Next filter renamed "Bookable"; tel: contact link for non-bookable TEST venues and a site link for directory hits (outside the card link, no nested anchors). Expo: "Bookable (n)" chip, Bookable / Book by phone/email badges, Call button, site link.
+New 032: outbox category is transactional only (CHECK); reminder due 24h before arrival (venue's arrive_from, London time); admin read policy; /admin/outbox page (admin-only, "never sent"). Nightly pg_cron data-checks-nightly 03:45: RLS on all public tables, definer search_path, anonymise idempotent (run twice, rolled back), stale/orphaned holds (expires stale), cross-user read as a test user must see 0. Results -> private.data_check_runs + ops_alerts; status card on /admin/setup.
+SQL 032 test: confirmations=1 reminder_24h=true all_transactional=true marketing_refused send_refused clean_ok=true; with faults: fault_ok=false rls_missing=zz_no_rls leak=true stale_found=1 stale_left=0 alerts=3. Real run: ok=true.
+Full: jest 34/34, tsc OK, expo/next OK, Playwright 68/69; search-shots failed because the new dir-contact-link testID matched [data-testid^="dir-"]; renamed site-link, re-run builder + search-shots 5/5.

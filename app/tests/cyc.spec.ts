@@ -8,7 +8,7 @@ async function as(browser: Browser, who: 'a' | 'b') { const ctx = await browser.
   await p.goto(B + '/login'); await p.getByTestId('login-' + who).click(); await p.waitForTimeout(3000); return p; }
 test('ticket Add to calendar, then waitlist: B waits, A cancels, B taps first and gets the hold', async ({ browser }) => {
   test.setTimeout(150000);
-  const a = await as(browser, 'a'); await a.goto(B + '/'); await a.locator('[data-testid^="venue-"]', { hasText: 'Book online' }).first().click();
+  const a = await as(browser, 'a'); await a.goto(B + '/'); await a.locator('[data-testid^="venue-"]', { hasText: 'Bookable' }).first().click();
   await a.getByTestId('book-now').click(); await a.getByTestId('live').waitFor({ timeout: 15000 });
   const arrive = fileDate('cyc', Math.floor(Math.random() * 9));
   const bookUrl = a.url().split('?')[0] + `?arrive=${arrive}&nights=2`; await a.goto(bookUrl); await a.getByTestId('live').waitFor({ timeout: 15000 });

@@ -12,9 +12,9 @@ export function Btn({ title, onPress, kind = 'primary', disabled, busy, testID, 
 export function Chip({ title, on, onPress, testID, label }: { title: string; on?: boolean; onPress: () => void; testID?: string; label?: string }) {
   return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label || title} accessibilityState={{ selected: !!on }} onPress={() => { tap(); onPress(); }} hitSlop={4}
     style={[s.chip, on && { backgroundColor: C.black }]}><Text style={[s.chipT, on && { color: C.gold }]}>{title}</Text></Pressable>; }
-export function Tag({ title, tone = 'plain' }: { title: string; tone?: 'plain' | 'free' | 'held' | 'booked' }) {
+export function Tag({ title, tone = 'plain', testID }: { title: string; tone?: 'plain' | 'free' | 'held' | 'booked'; testID?: string }) {
   const m = { plain: ['#efece4', C.black], free: [C.freeBg, C.free], held: [C.heldBg, C.held], booked: [C.bookedBg, C.booked] }[tone];
-  return <View style={[s.tag, { backgroundColor: m[0] }]}><Text style={{ color: m[1], fontWeight: '700', fontSize: 13 }}>{title}</Text></View>; }
+  return <View testID={testID} style={[s.tag, { backgroundColor: m[0] }]}><Text style={{ color: m[1], fontWeight: '700', fontSize: 13 }}>{title}</Text></View>; }
 export const Muted = ({ children, testID }: { children: React.ReactNode; testID?: string }) => <Text testID={testID} style={s.muted}>{children}</Text>;
 export const H2 = ({ children }: { children: React.ReactNode }) => <Text accessibilityRole="header" style={s.h2}>{children}</Text>;
 export const Err = ({ text, onRetry, testID }: { text: string; onRetry?: () => void; testID?: string }) => <View testID={testID} accessibilityLiveRegion="assertive" accessibilityRole="alert" style={s.err}>

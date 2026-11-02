@@ -22,3 +22,10 @@ test('Setup toggle: owner/staff switch the public booking number off and on; ang
   await expect(ad.getByTestId('public-number-status')).toContainText('Club water'); await ad.getByTestId('public-number-card').screenshot({ path: SHOT('admin-toggle-club') });
   await ad.getByTestId('admin-venue').selectOption('900010'); await expect(ad.getByTestId('public-number-toggle')).not.toBeChecked(); await ad.context().close();
 });
+test('directory rules: no street lines or private owner names via the public API; phone provenance hidden', async () => {
+  const sb = createClient(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY);
+  expect((await sb.from('venues').select('id,phone_source').limit(1)).error?.message || '').toMatch(/permission denied/);
+  const st = await sb.from('venues').select('id').eq('is_test', false).or('data->>street.neq.,data->>street2.neq.'); expect(st.error).toBeNull(); expect(st.data!.length).toBe(0);
+  const fr = await sb.rpc('search_venues', { q: 'Paul Bowman' }); expect(fr.error).toBeNull(); expect(fr.data!.length).toBe(0);
+  const pub = await sb.from('venues').select('id,public_phone').in('id', [900001, 900003, 900010]).order('id'); expect(pub.data!.map(v => v.public_phone)).toEqual(['01632 960001', null, null]);
+});

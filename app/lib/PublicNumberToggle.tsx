@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'; import { sb } from '@/lib/sb';
 export function PublicNumberToggle({ venueId }: { venueId: number }) {
   const [s, setS] = useState<any>(null); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
-  useEffect(() => { setS(null); sb().rpc('venue_contact_settings', { p_venue: venueId }).then(r => r.error ? setErr("Couldn't load your contact settings.") : (setErr(''), setS(r.data))); }, [venueId]);
+  useEffect(() => { let live = true; setS(null); sb().rpc('venue_contact_settings', { p_venue: venueId }).then(r => { if (!live) return; if (r.error) setErr("Couldn't load your contact settings."); else { setErr(''); setS(r.data); } }); return () => { live = false; }; }, [venueId]);
   async function set(on: boolean) { setBusy(true); const r = await sb().rpc('set_public_booking_number', { p_venue: venueId, p_on: on }); setBusy(false);
     if (r.error) setErr("Couldn't save that. Try again."); else { setErr(''); setS(r.data); } }
   return <div className="card" data-testid="public-number-card"><b>Public booking number</b>

@@ -190,3 +190,9 @@ Full: jest 34/34, tsc OK, expo/next OK, Playwright 68/69; search-shots failed be
 UI: 'Show this as our public booking number' toggle (default off) on venue dashboard + admin Setup. Clients now use explicit VENUE_COLS.
 Tests: jest 37/37; Playwright full run 69 passed + 8 failures from v.*/select-* fixed in 037 and re-run: 21/21 passed (incl. contacts-lock.spec 2/2).
 Shots: app/shots/contacts-toggle-off.png, contacts-toggle-on.png, contacts-admin-toggle-club.png
+
+== 2026-11-02 cycle: directory contact rules (Damon-approved), TEST only ==
+038: phone_source provenance; private.is_club_water; public_phone hides clubs (booking_mode/booking_type/club wording); new numbers default ON only when official_listing + not club; strip trigger moves non-clubhouse street lines + non-business owner names to venue_private_contacts with review_reason; search index refreshed.
+039: owner rule accepts bracketed club acronyms / "AA". 040: Setup toggle club flag uses the same rule.
+Counts: numbers switched on 0 (no directory venue has a published phone; test 900001/2/4 already on; 900010 unverified + 900003 club stay off); addresses moved 496; owners moved 17; CSV rows 502 (notes/contact-review-for-damon.csv, no removed values copied).
+Tests: review_038 all pass; review_035/036 pass; jest 37/37; full Playwright 75 passed, 3 failed under load (booking/builder/onb outbox timing) -> re-run of those 3 files 13/13 passed.

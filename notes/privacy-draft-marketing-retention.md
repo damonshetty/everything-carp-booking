@@ -1,29 +1,63 @@
-# DRAFT – privacy policy wording (for Damon's legal decision, not legal advice)
+# DRAFT – privacy notice (for Damon's legal decision, not legal advice)
 
-Status: DRAFT. Test build only. Needs Damon's sign-off (and ideally a solicitor / ICO guidance check) before go-live.
+**Status: DRAFT. Test build only. Every item marked [DAMON] needs Damon's decision, and ideally a solicitor or ICO-guidance check, before go-live.**
+Code note: Damon approved the test-build opt-in and the 12-month removal on 1 Nov 2026. Whether opted-in anglers' booking names are also cleared at 12 months is still open.
+
+## Who we are (the controller)
+- Everything Carp, a partnership (partners' names to be added) [DAMON].
+- Postal address: [DAMON – to add]. Email for privacy questions: [DAMON – to add]. Phone (optional): [DAMON].
+- ICO registration (data protection fee) number: [DAMON – to add].
+
+## What we use your information for, and our lawful basis
+| Purpose | Data | Lawful basis (UK GDPR Art. 6) |
+|---|---|---|
+| Your account (sign-in, 18+ check) | email, name, age confirmation | contract (6(1)(b)); age check also legitimate interests (6(1)(f)) |
+| Taking and running your booking | your name, party names (including juniors), dates, swim, amounts | contract (6(1)(b)) |
+| Booking messages (confirmation, reminders) | email, booking details | contract (6(1)(b)) |
+| News and offers by email, only if you tick the box | email | consent (6(1)(a)); PECR reg. 22 |
+| Fraud prevention and keeping the service secure | account, device and log data | legitimate interests (6(1)(f)) |
+| Accounts and tax records | booking dates, amounts, refs | legal obligation (6(1)(c)) |
+| Bookings a venue enters itself (phone, cash, walk-in, imports) | what the venue types in | the venue is the controller; we are its processor [DAMON – venue agreement] |
 
 ## Marketing from Everything Carp
-- When you book, you can tick "Send me news and offers from Everything Carp". It is never ticked for you.
-- If you tick it, we keep your account email so we can send you news and offers until you say stop.
-- You can stop any time: untick it in Account, or use the unsubscribe link in any message. It takes effect straight away.
-- We record when you said yes or no, the exact wording you saw (version mk-v1) and whether it was on the website or the app, so we can show your choice.
-- Lawful basis: your consent (UK GDPR Art. 6(1)(a); PECR reg. 22 for email/text marketing).
+- When you book, you can tick "Send me news and offers from Everything Carp by email". It is never ticked for you, and booking works without it.
+- We record when you said yes or no, the exact wording you saw, the channel (email) and whether it was on the website or the app.
+- Stop any time: untick it in Account, or use the unsubscribe link in any email. It works straight away. Each link only works once and a new one is made if you opt in again.
+- We don't send marketing texts. If we ever do, there will be a separate box [DAMON].
 
-## Booking details
-- To run your booking we keep your name, the names of people in your party, and any phone number or note the venue adds. Lawful basis: to perform the booking contract (Art. 6(1)(b)).
-- Venues can see the details of bookings at their own venue. They cannot see your marketing choice.
-- 12 months after your fishing date we remove names, phone numbers and notes from the booking. The dates and amounts stay, without anything that identifies you, for accounts and disputes.
-- If you've opted in to marketing, your booking names are kept until you withdraw; after that the normal 12-month rule applies at the next nightly run.
+## Sharing
+- **The venue you book with:** it sees your name, party names and booking details. Venues never see your marketing choice.
+- **Stripe** (payments, later): it handles card details. We never see or store card numbers.
+- **Supabase** (our database and hosting, processor). Region: UK/EU (London, eu-west-2). International transfers: [DAMON – confirm none, or list them with safeguards].
+- **Email/text provider** (later, processor): [DAMON – to name].
+- We don't sell your data.
 
-## Bookings a venue enters itself (phone, cash, walk-in, imports)
-- These belong to the venue (the venue is the controller). Everything Carp only stores them for the venue.
-- They are never added to Everything Carp's marketing list.
-- The same 12-month removal applies.
-- If a venue wants to market to its own past customers, that is the venue's responsibility (PECR "soft opt-in" rules), with an easy unsubscribe.
+## How long we keep it
+- **Booking names, party names, phone numbers and venue notes:** removed 12 months after your fishing date [DAMON: is 12 months right? shorter for venue-entered bookings?].
+- **Opted-in anglers:** [DAMON – open] in the current test build, booking names are kept while you're opted in. The reviewer recommends removing them at 12 months like everyone else, since marketing only needs your email.
+- **Dates, amounts and booking refs:** these are kept for accounts and disputes. For online bookings they **stay linked to your account and email** until you delete your account. [DAMON] They are then deleted after the financial-records period (about 6 years; not built yet).
+- **Messages queue, waitlist entries, expired holds and venue-claim logs:** removed or unlinked from you 12 months after the dates or the event (each period can be changed).
+- **Marketing consent record:** kept while you're opted in, and afterwards as proof of what you chose [DAMON – how long].
+- **Backups:** our database provider keeps backup copies, which are overwritten after [DAMON – N days, depends on the Supabase plan and point-in-time recovery]. Deleted data can stay in those copies until then.
+- **Logs:** server and database logs are kept for [DAMON – N days].
 
-## Decisions for Damon
-1. Company name / controller details and ICO registration number to show here.
-2. Is 12 months right? (Suggested; could be shorter for venue-entered bookings.)
-3. Should opted-in anglers' booking names also be removed after 12 months (marketing only needs the email)? Current build keeps them while opted in, as briefed.
-4. Data processing agreement wording with venues (we act as processor for venue-entered data).
-5. Whether to also offer text-message marketing (needs its own separate tick box).
+## Your rights
+You can ask us to:
+- give you a copy of your data (access);
+- correct it;
+- delete it (erasure);
+- limit how we use it (restrict);
+- send it to someone else (portability).
+
+You can also object to processing based on legitimate interests, and you can always object to marketing. Where we rely on consent, you can withdraw it at any time. Contact: [DAMON – email]. We reply within one month.
+
+## Complaints
+You have the right to complain to the Information Commissioner's Office (ICO): ico.org.uk, 0303 123 1113. We'd like the chance to sort it out first, though.
+
+## Decisions for Damon (all DRAFT)
+1. Partners' names, address, contact email and ICO number.
+2. Retention periods: 12 months for personal details (shorter for venue-entered bookings?), and the financial records period (about 6 years).
+3. Whether opted-in anglers' booking names are also cleared at 12 months. This is a config switch: `retention_exempt_opted_in` on/off.
+4. The venue data processing agreement.
+5. SMS marketing (separate box), yes or no.
+6. Backup and log retention windows to state here.

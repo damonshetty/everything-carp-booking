@@ -49,3 +49,31 @@ test('Unsubscribe page: needs a button press, never says whether a token exists'
   const bad = await p.request.post(N + '/api/unsubscribe?t=not-a-token'); expect(bad.status()).toBe(400);
   const get = await p.request.get(N + '/api/unsubscribe?t=00000000-0000-4000-8000-000000000000'); expect(get.status()).toBe(405);
 });
+
+// Review 5f43ced S2/S6/N3: failures are shown, never silent.
+test('Next S2: if saving the news choice fails, the ticket says so and points to Account', async ({ browser }) => {
+  test.setTimeout(120000); const p = await (await browser.newContext(mob)).newPage(); await login(p, 'a');
+  await p.route('**/rest/v1/rpc/set_marketing_consent', r => r.fulfill({ status: 500, body: '{"message":"test failure"}', contentType: 'application/json' }));
+  await p.goto(N + `/venue/example-lakes-test/book?arrive=${future()}&nights=1`); await p.getByTestId('live').filter({ hasText: 'Live' }).waitFor();
+  await p.locator('button.swim[data-testid^="swim-"]:not([disabled])').first().click(); await p.getByTestId('hold').click(); await p.waitForURL(/\/hold\//);
+  await expect(p.getByTestId('marketing-optin')).toContainText('by email'); await p.getByTestId('marketing-optin').click(); await p.getByTestId('test-confirm').click(); await p.waitForURL(/news=failed/);
+  await expect(p.getByTestId('news-failed')).toContainText("Couldn't save your news choice. You can set it in Account."); await p.screenshot({ path: 'shots/consent-05-next-save-failed.png' });
+  await p.goto(N + '/account'); await expect(p.getByTestId('account-marketing-checkbox')).toBeEnabled({ timeout: 15000 }); await p.getByTestId('account-marketing-checkbox').click();
+  await expect(p.getByTestId('account-marketing-error')).toContainText("Couldn't save that"); await expect(p.getByTestId('account-marketing-checkbox')).not.toBeChecked();
+});
+test('Expo S2 + S6: save failure after booking is shown with an Account button; Account switch failure shows a message', async ({ browser }) => {
+  test.setTimeout(150000); const p = await (await browser.newContext(mob)).newPage(); p.setDefaultTimeout(20000);
+  await p.goto(E + '/login'); await p.getByTestId('login-b').click(); await p.waitForTimeout(3000);
+  await p.route('**/rest/v1/rpc/set_marketing_consent', r => r.fulfill({ status: 500, body: '{"message":"test failure"}', contentType: 'application/json' }));
+  await p.goto(E + '/'); await p.locator('[data-testid^="venue-"]', { hasText: 'Book online' }).first().click(); await p.getByTestId('book-now').click(); await p.getByTestId('live').waitFor({ timeout: 15000 });
+  await p.goto(p.url().split('?')[0] + `?arrive=${future()}&nights=1`); await p.getByTestId('live').waitFor(); await expect(p.getByTestId('checking-availability')).toHaveCount(0, { timeout: 15000 });
+  await p.locator('[data-testid^="swim-"][data-state="free"]').first().click(); await p.getByTestId('sheet-hold').click(); await p.getByTestId('countdown').waitFor({ timeout: 15000 });
+  await p.getByTestId('marketing-optin').click(); await p.getByTestId('test-confirm').click(); await p.getByTestId('confirmed').waitFor({ timeout: 15000 });
+  await expect(p.getByTestId('news-failed')).toContainText("Couldn't save your news choice"); await p.getByTestId('news-failed').scrollIntoViewIfNeeded(); await p.screenshot({ path: '../mobile/shots/consent-04-app-save-failed.png' });
+  await p.getByTestId('news-failed-account').click(); await p.getByTestId('account-marketing').waitFor(); const sw = p.getByTestId('account-marketing').locator('input'); await expect(sw).toBeEnabled();
+  const before = await sw.isChecked(); await sw.click(); await expect(p.getByTestId('account-marketing-error')).toContainText("Couldn't save that");
+  expect(await sw.isChecked()).toBe(before); await p.screenshot({ path: '../mobile/shots/consent-05-app-account-error.png' });
+});
+test('Unsubscribe N3: missing token explains what to do', async ({ page }) => {
+  await page.goto(N + '/unsubscribe'); await expect(page.getByTestId('unsub-incomplete')).toContainText('This link is incomplete. Turn off news in Account.'); await page.screenshot({ path: 'shots/consent-06-unsub-incomplete.png' });
+});

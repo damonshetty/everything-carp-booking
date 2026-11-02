@@ -14,9 +14,9 @@ export default function Hold() {
   const cd = countdown(h.expires_at, now); const expired = h.status !== 'active' || cd.left === 0;
   async function confirm() { setBusy(true); setErr(null);
     try { const { data, error } = await withTimeout(sb().rpc('test_confirm_booking', { p_hold_id: h.id, p_party: party }), 10000); if (error) throw error;
-      const ca = consentArgs(mk, 'app'); if (ca) await sb().rpc('set_marketing_consent', ca);
+      let newsFailed = false; const ca = consentArgs(mk, 'app'); if (ca) { try { const c = await withTimeout(sb().rpc('set_marketing_consent', ca), 10000); newsFailed = !!c.error; } catch { newsFailed = true; } }
       const ch = await AsyncStorage.getItem('changeFrom'); if (ch) { await AsyncStorage.removeItem('changeFrom'); await sb().rpc('cancel_booking', { p_booking_id: ch }); }
-      hap.success(); router.replace(`/booking/${data.id}?new=1`); } catch (e: any) { hap.fail(); setErr(friendlyError(e)); setBusy(false); } }
+      hap.success(); router.replace(`/booking/${data.id}?new=1${newsFailed ? '&news=failed' : ''}`); } catch (e: any) { hap.fail(); setErr(friendlyError(e)); setBusy(false); } }
   return <ScrollView style={s.screen} contentContainerStyle={s.pad}>
     <Card style={{ alignItems: 'center' }}><Muted>Swim held for you for</Muted><Text testID="countdown" accessibilityLabel={expired ? 'Hold expired' : `Held for ${cd.text} more`} style={{ fontSize: 34, fontWeight: '800', color: cd.left < 60 ? C.red : C.held }}>{expired ? 'Expired' : cd.text}</Text>
       <Text testID="hold-end" style={[s.t, { textAlign: 'center', fontWeight: '600' }]}>{expired ? 'This hold has ended and the swim was released. Go back to pick again.' : holdEndText(h.expires_at)}</Text>

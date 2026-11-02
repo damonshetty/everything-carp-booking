@@ -20,7 +20,7 @@ begin
   select count(*) into n from marketing_consent_log; res := res || 'venue_sees_log=' || n || ' ';
   -- withdraw via account toggle, then opt back in, then token unsubscribe signed out
   execute as_user using A; perform set_marketing_consent(false, 'account'); res := res || 'withdrawn=' || (select (not opted_in and withdrawn_at is not null)::text from marketing_consent) || ' ';
-  perform set_marketing_consent(true, 'app');
+  perform set_marketing_consent(true, 'app'); select unsubscribe_token into tok from marketing_consent;  -- S7: token rotates on re-opt-in
   perform set_config('role','anon',true); perform set_config('request.jwt.claims', '{"role":"anon"}', true);
   r := unsubscribe_by_token(tok); res := res || 'unsub=' || (r->>'ok') || ' ';
   r := unsubscribe_by_token(gen_random_uuid()); res := res || 'unsub_bad_token=' || (r->>'ok') || ' ';

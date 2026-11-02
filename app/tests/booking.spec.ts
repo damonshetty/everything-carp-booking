@@ -30,7 +30,10 @@ test('race: two browsers click Hold on the same swim at the same moment, exactly
 });
 
 test('full flow: hold, countdown, party by name, £0 fee, test confirm, QR, my bookings, self-cancel', async ({ page }) => {
-  const d = rndDate(2027); await login(page, 'a'); await page.goto(`${LAKES}?arrive=${d}&nights=2`); await expect(page.getByTestId('live')).toContainText('Live', { timeout: 15000 });
+  await login(page, 'a');
+  // a random date can already have Swim 2 booked from earlier runs: try a few until Swim 2 is free
+  for (let i = 0; i < 8; i++) { const d = rndDate(2027 + i); await page.goto(`${LAKES}?arrive=${d}&nights=2`); await expect(page.getByTestId('live')).toContainText('Live', { timeout: 15000 });
+    await page.waitForTimeout(800); if (await page.getByTestId('swim-Swim-2-TEST-').isEnabled()) break; }
   await page.getByTestId('swim-Swim-2-TEST-').click(); await page.getByTestId('hold').click(); await page.waitForURL(/\/hold\//);
   await expect(page.getByTestId('countdown')).toHaveText(/^(10:00|9:\d\d)$/);
   await page.getByTestId('party-name').fill('Test Junior'); await page.getByTestId('party-type').selectOption('junior'); await page.getByTestId('party-add').click();

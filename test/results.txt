@@ -122,3 +122,9 @@ RESET
 - consent_023_test.sql (rolled back): default_rows=0 optin=true stored=true/mk-v1/web/true direct_update_refused bad_version_refused B_sees_rows=0 venue_sees_rows=0 venue_sees_log=0 withdrawn=true unsub=true unsub_bad_token=false after_unsub=false/unsubscribe_link log_rows=4 owner_manual=venue owner_online=everything_carp audience=1 audience_has_A=true manual_in_audience=false run1_mine=2 B_name=NULL B_party=Removed B_amount_kept=3000 M_name=NULL M_phone=NULL M_notes=NULL A_kept=Opted In Angler recent_kept=Recent Angler run2_changed=0 cron=true
 - consent.spec (Next + Expo + unsubscribe page): 4/4, repeat-each 2 = 8/8.
 - run-all.sh: jest 33/33, tsc app+mobile OK, Expo + Next builds OK, Playwright 59/60; the 1 fail was booking.spec "full flow" timing out on a random 2027 date where Swim 2 was already booked (old flake, same as shots.spec fixed earlier); rerun 3/3 pass.
+
+## 2026-11-02 review 5f43ced (migration 024, TEST project)
+- review_024_test.sql (rolled back): channel=email version=mk-v2 wording_by_email=true same_token_when_already_in=true new_token_on_reoptin=true old_token_dead=false unsub=true reuse_after_unsub=false unsub_log_wording=true exempt_on_A_kept=Opted In Angler 8mo_kept=Eight Months Ago exempt_off_A=NULL A_party=Removed months6_8mo=NULL rerun=0 other={holds_unlinked 2, outbox_deleted 2, waitlist_deleted 1, claim_log_deleted 1, claim_codes_deleted 0} old_hold_unlinked=true rerun_other=all 0 cron2=2
+- consent_023_test.sql re-run: all checks unchanged (token re-read after re-opt-in, S7).
+- consent.spec 7/7 (adds S2 Next+Expo save-failure notice, S6 Expo switch error, N3 incomplete link). booking.spec full flow: now retries dates until Swim 2 is free (old flake), 3/3.
+- run-all.sh: jest 34/34, tsc app+mobile OK, Expo + Next builds OK, Playwright 62/63 (only fail = old booking.spec flake, fixed after the run, 3/3).

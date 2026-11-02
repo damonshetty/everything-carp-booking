@@ -1,5 +1,5 @@
 -- 023 (TEST project only): marketing opt-in consent, withdraw/unsubscribe, 12-month anonymisation of booking personal details.
--- Nothing here sends any message. Approved by Damon 1 Nov 2026 (opt-in unticked by default; 12 months after fishing date).
+-- Nothing here sends any message. Damon approved the TEST-build opt-in and 12-month removal on 1 Nov 2026; whether opted-in anglers' booking names are also cleared at 12 months is still open (Damon to decide).
 
 -- 1) Consent: one row per angler account. Anglers can read their own row; changes only through RPCs. Venues have no access.
 create table if not exists public.marketing_consent (

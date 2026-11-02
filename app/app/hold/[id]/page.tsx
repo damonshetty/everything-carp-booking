@@ -13,8 +13,8 @@ export default function Hold() {
   const swimsN = group.length || 1; const total = n * (pr('night') * (group.length ? swimsN + anglers - 1 : anglers) + pr('junior') * juniors + pr('guest') * guests);
   const dep = Math.ceil(total * (v.deposit_percent ?? 100) / 100); const left = Math.max(0, Math.floor((Date.parse(h.expires_at) - now) / 1000)); const expired = h.status !== 'active' || left === 0;
   async function confirm() { setBusy(true); setErr(''); const { data, error } = await sb().rpc('test_confirm_booking', { p_hold_id: h.id, p_party: party }); if (error) { setBusy(false); return setErr(error.message); }
-    const ca = consentArgs(mk, 'web'); if (ca) await sb().rpc('set_marketing_consent', ca);
-    const ch = sessionStorage.getItem('changeFrom'); if (ch) { sessionStorage.removeItem('changeFrom'); await sb().rpc('cancel_booking', { p_booking_id: ch }); } r.push('/bookings/' + data.id); }
+    let newsFailed = false; const ca = consentArgs(mk, 'web'); if (ca) { const c = await sb().rpc('set_marketing_consent', ca); newsFailed = !!c.error; }
+    const ch = sessionStorage.getItem('changeFrom'); if (ch) { sessionStorage.removeItem('changeFrom'); await sb().rpc('cancel_booking', { p_booking_id: ch }); } r.push('/bookings/' + data.id + (newsFailed ? '?news=failed' : '')); }
   return <><header className="h">Your hold</header><main>
     <div className="card" style={{ textAlign: 'center' }}><div className="muted">Swim held for you for</div><div className="count" data-testid="countdown">{expired ? 'Expired' : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`}</div></div>
     <div className="card"><b>{v.name}</b><div>{group.length ? `Whole lake exclusive: ${group.map(g => g.swims.name).join(', ')}` : h.swims.name}</div><div>{fmt(a)} to {fmt(d)} · {n} night{n > 1 ? 's' : ''}</div></div>

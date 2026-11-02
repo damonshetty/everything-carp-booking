@@ -23,7 +23,7 @@ test('search cases', async () => {
   r = await s('members only', { p_mode: 'members_only', p_lim: 5 }); expect(r.every(h => ['members_only', 'group_only'].includes(h.booking_type))).toBe(true);
   r = await s('derry', { q: 'Derry' }); expect(r.every(h => /londonderry|derry/i.test(h.county + h.town + h.name))).toBe(true);
   // read-only + never fake availability
-  const w = await sb.from('venues').update({ name: 'x' }).eq('id', 992).select(); expect(w.data?.length || 0).toBe(0);
+  const w = await sb.from('venues').update({ name: 'x' }).eq('id', 992).select('id'); expect(w.data?.length || 0).toBe(0);
   const sw = await sb.from('swims').select('id, venues!inner(is_test)').eq('venues.is_test', false); expect(sw.data?.length || 0).toBe(0);
   const bk = await sb.from('venues').select('id').eq('is_test', false).eq('bookable', true); expect(bk.data?.length).toBe(0);
   console.log(JSON.stringify(times)); expect(Math.max(...Object.values(times))).toBeLessThan(1500); // round trip from box; DB time measured separately

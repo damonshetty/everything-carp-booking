@@ -1,4 +1,6 @@
 'use client';
+import { PublicNumberToggle } from '@/lib/PublicNumberToggle';
+import { VENUE_COLS } from '@shared';
 import { useEffect, useState } from 'react'; import Link from 'next/link'; import { sb, parseRange, fmt, addDays, overlaps, gbp } from '@/lib/sb'; import { useUser } from '@/lib/useUser'; import { useAvailability } from '@/lib/useAvailability';
 const initials = (n?: string | null) => (n || '').split(/\s+/).filter(Boolean).map(w => w[0].toUpperCase() + '.').join('');
 const todayLondon = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
@@ -11,7 +13,7 @@ export default function Dash() {
     setBk((await sb().from('bookings').select('*, swims(name)').eq('venue_id', vid).order('nights')).data || []);
     setBlocks((await sb().from('holds').select('*, swims(name)').eq('venue_id', vid).eq('kind', 'venue_block').eq('status', 'active')).data || []);
     setOffers((await sb().from('holds').select('id, swim_id, nights, expires_at, swims(name)').eq('venue_id', vid).eq('kind', 'waitlist_offer').eq('status', 'active')).data || []); }
-  useEffect(() => { if (!u) return; (async () => { const s = (await sb().from('venue_staff').select('venue_id, venues(*)').eq('user_id', u.id)).data?.[0]; if (!s) return setV(false);
+  useEffect(() => { if (!u) return; (async () => { const s = (await sb().from('venue_staff').select(`venue_id, venues(${VENUE_COLS})`).eq('user_id', u.id)).data?.[0]; if (!s) return setV(false);
     const sw = (await sb().from('swims').select('*').eq('venue_id', s.venue_id).order('name')).data || []; setSwims(sw); setCalSwim(sw[0]?.id || ''); setTgt('swim:' + (sw[0]?.id || '')); setV(s.venues);
     setLakes((await sb().from('lakes').select('*').eq('venue_id', s.venue_id)).data || []); load(s.venue_id); })(); }, [u]);
   const { rows } = useAvailability(v?.id || undefined);
@@ -44,6 +46,7 @@ export default function Dash() {
   return <><header className="h">{(v.name || '').replace(/\s*\(TEST[^)]*\)/, '')}</header><main>
     {!v.onboarding?.finished_at && v.is_test && v.claimed_by && <Link className="btn" data-testid="continue-setup" href="/onboarding">Continue setup</Link>}
     {v.diary_mode && <div className="tag on" data-testid="diary-mode">Free diary mode: no online payments</div>}
+    {v && <PublicNumberToggle venueId={v.id} />}
     <div className="card" data-testid="diary-card"><b>Add a phone or cash booking</b><div className="muted">For the diary. Uses the same rule as online bookings: no two bookings, holds or blocks on one swim at once.</div>
       <select data-testid="diary-swim" aria-label="Swim" value={dy.swim || swims[0]?.id || ''} onChange={e => setDy({ ...dy, swim: e.target.value })}>{swims.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
       <div className="row"><button className="tag" style={{ border: 0, minHeight: 44 }} data-testid="diary-tonight" onClick={() => quick('tonight')}>Tonight</button><button className="tag" style={{ border: 0, minHeight: 44 }} data-testid="diary-weekend" onClick={() => quick('weekend')}>This weekend</button></div>

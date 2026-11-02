@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'; import { useParams, useSearchParams } from 'next/navigation'; import { CONSENT_SAVE_FAILED } from '@shared/consent'; import Link from 'next/link'; import QRCode from 'qrcode'; import { sb, gbp, parseRange, fmt } from '@/lib/sb'; import { bookingIcs, icsFileName, stayInfo } from '@shared';
 export default function Booking() {
   const { id } = useParams() as any; const newsFailed = useSearchParams().get('news') === 'failed'; const [b, setB] = useState<any>(null); const [qr, setQr] = useState(''); const [msg, setMsg] = useState(''); const [err, setErr] = useState('');
-  const load = () => sb().from('bookings').select('*, swims(name), venues(name,slug,cancel_free_days,cancel_after,postcode,data,phone_display,contact_phone_is_business,booking_mode,lat,lng)').eq('id', id).single().then(r => { setB(r.data); if (r.data) QRCode.toDataURL(`EC-TEST|${r.data.ref}|${r.data.id}`, { margin: 1, width: 220 }).then(setQr); });
+  const load = () => sb().from('bookings').select('*, swims(name), venues(name,slug,cancel_free_days,cancel_after,postcode,data,public_phone,contact_phone_is_business,booking_mode,lat,lng)').eq('id', id).single().then(r => { setB(r.data); if (r.data) QRCode.toDataURL(`EC-TEST|${r.data.ref}|${r.data.id}`, { margin: 1, width: 220 }).then(setQr); });
   useEffect(() => { load(); }, [id]);
   if (!b) return <main>Loading…</main>;
   const [a, d] = parseRange(b.nights); const party = (b.party || []) as any[];

@@ -1,4 +1,5 @@
 'use client';
+import { PublicNumberToggle } from '@/lib/PublicNumberToggle';
 // Venue onboarding wizard (TEST venues only). Each step saves to the database, so "Save and finish later" just leaves; coming back resumes at the first unfinished step.
 import { useEffect, useRef, useState } from 'react'; import Link from 'next/link'; import { sb, gbp } from '@/lib/sb'; import { useUser } from '@/lib/useUser'; import { VENUE_COPY, policyPreview } from '@/lib/venueCopy';
 const STEPS = [['claim', 'Claim your listing'], ['stripe', 'Get paid online (optional)'], ['lakes', 'Lakes & swims'], ['prices', 'Prices & deposit'], ['policy', 'Cancellation'], ['finish', 'Finish']] as const;
@@ -104,7 +105,7 @@ export default function Onboarding() {
         <div data-testid="onb-checklist"><b>What happens next</b><ul style={{ listStyle: 'none', paddingLeft: 0, margin: '4px 0 8px' }}>
           {([['claim', 'Your listing is claimed'], ['lakes', 'Lakes and swims added'], ['prices', 'Prices and deposit set'], ['policy', 'Cancellation policy chosen']] as const).map(([k, l]) => <li key={k} data-testid={'onb-check-' + k}>{done.includes(k) ? '✓' : '○'} {l}</li>)}
           <li>○ We check your setup before anything goes live. {VENUE_COPY.approval}</li><li>○ Add phone and cash bookings in your free diary any time</li><li>○ Import the bookings you already have (CSV or Excel)</li></ul>{priceList}
-          {call}<p className="muted" data-testid="onb-signoff">{VENUE_COPY.signoff} · {VENUE_COPY.contact}</p></div>{v.onboarding?.finished_at ? <div className="ok" data-testid="onb-finished">Done: {v.bookable ? 'online booking is on (test)' : 'free diary mode: record phone and cash bookings on your dashboard'}. <Link href="/dashboard">Open dashboard</Link></div> : <>
+          <PublicNumberToggle venueId={900010} />{call}<p className="muted" data-testid="onb-signoff">{VENUE_COPY.signoff} · {VENUE_COPY.contact}</p></div>{v.onboarding?.finished_at ? <div className="ok" data-testid="onb-finished">Done: {v.bookable ? 'online booking is on (test)' : 'free diary mode: record phone and cash bookings on your dashboard'}. <Link href="/dashboard">Open dashboard</Link></div> : <>
         {done.includes('stripe') ? <button className="btn" data-testid="onb-finish-online" onClick={() => rpc('onb_finish', { p_venue: 900010, p_online: true })}>Take bookings online (test)</button>
           : <div className="muted" data-testid="onb-online-later">You can switch on online payments later from Setup.</div>}
         <button className={skipped || !done.includes('stripe') ? 'btn' : 'btn sec'} data-testid="onb-finish-diary" onClick={() => rpc('onb_finish', { p_venue: 900010, p_online: false })}>Free diary only (no online payments)</button></>}</>}

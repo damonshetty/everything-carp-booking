@@ -1,4 +1,5 @@
 'use client';
+import { VENUE_COLS } from '@shared';
 import { useEffect, useState } from 'react'; import Link from 'next/link'; import { sb, fmt, gbp } from '@/lib/sb'; import { useUser } from '@/lib/useUser';
 import { FIELDS, Field, guessMap, readFile, buildRows } from '@/lib/importParse';
 const LABEL: Record<string, string> = { ok: 'Ready to import', clash_existing: 'Clashes with existing booking, hold or block', clash_in_file: 'Clashes with another row in this file', unknown_swim: 'Unknown swim', bad_date: 'Bad or missing dates', bad_row: 'Missing lead angler name' };
@@ -7,7 +8,7 @@ export default function Import() {
   const [file, setFile] = useState(''); const [grid, setGrid] = useState<string[][]>([]); const [map, setMap] = useState<Record<Field, number>>({} as any);
   const [rows, setRows] = useState<any[]>([]); const [prev, setPrev] = useState<any[]>([]); const [res, setRes] = useState<any>(null); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false); const [hist, setHist] = useState<any[]>([]);
   const loadHist = (vid: number) => sb().from('import_batches').select('*').eq('venue_id', vid).order('created_at', { ascending: false }).limit(10).then(r => setHist(r.data || []));
-  useEffect(() => { if (u) sb().from('venue_staff').select('venue_id, venues(*)').eq('user_id', u.id).then(r => { const s = r.data?.[0]; setV(s ? s.venues : false); if (s) loadHist(s.venue_id); }); }, [u]);
+  useEffect(() => { if (u) sb().from('venue_staff').select(`venue_id, venues(${VENUE_COLS})`).eq('user_id', u.id).then(r => { const s = r.data?.[0]; setV(s ? s.venues : false); if (s) loadHist(s.venue_id); }); }, [u]);
   async function onFile(f?: File) { setErr(''); if (!f) return; if (f.size > 2e6) return setErr('File too big (max 2 MB).');
     try { const g = await readFile(f); if (g.length < 2) return setErr('No rows found under the header row.'); setFile(f.name); setGrid(g); setMap(guessMap(g[0])); setStep('map'); } catch (e: any) { setErr('Could not read that file: ' + e.message); } }
   async function preview() { setErr(''); const req = FIELDS.filter(f => f[2] && map[f[0]] < 0); if (req.length) return setErr('Please choose a column for: ' + req.map(f => f[1]).join(', '));

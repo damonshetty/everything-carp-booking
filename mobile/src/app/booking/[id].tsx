@@ -3,7 +3,7 @@ import { publicContact, CLUB_CONTACT, fmt, gbp, parseRange, friendlyError, stayI
 export default function Ticket() {
   const { id, new: isNew, news } = useLocalSearchParams<{ id: string; new?: string; news?: string }>(); const [b, setB] = useState<any>(null); const [err, setErr] = useState(''); const [msg, setMsg] = useState(''); const [arm, setArm] = useState(false); const [menu, setMenu] = useState(false); const [busy, setBusy] = useState(false);
   async function load() { setErr(''); const c = await getCache<any>('ticket:' + id); if (c && !b) setB(c.data); // tickets work offline at the lake
-    try { const r = await withTimeout(sb().from('bookings').select('*, swims(name), venues(name,slug,cancel_free_days,cancel_after,postcode,lat,lng,data,phone_display,contact_phone_is_business,booking_mode)').eq('id', id).single()); if (r.error) throw r.error; setB(r.data); setCache('ticket:' + id, r.data); } catch (e: any) { if (!c) setErr(friendlyError(e).text); } }
+    try { const r = await withTimeout(sb().from('bookings').select('*, swims(name), venues(name,slug,cancel_free_days,cancel_after,postcode,lat,lng,data,public_phone,contact_phone_is_business,booking_mode)').eq('id', id).single()); if (r.error) throw r.error; setB(r.data); setCache('ticket:' + id, r.data); } catch (e: any) { if (!c) setErr(friendlyError(e).text); } }
   useEffect(() => { load(); }, [id]);
   if (!b) return err ? <View style={[s.screen, s.pad]}><Err text={err} onRetry={load} /></View> : <Loading text="Opening your ticket…" />;
   const [a, d] = parseRange(b.nights); const party = (b.party || []) as any[]; const st = stayInfo(b.venues); const phone = st.bailiffPhone; const pc = publicContact(b.venues);

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'; import { useParams } from 'next/nav
 const MISSING = "The venue hasn't given us this yet. Call them to check.";
 export default function Arrival() {
   const { id } = useParams() as any; const [b, setB] = useState<any>(null); const [swims, setSwims] = useState<any[]>([]); const [err, setErr] = useState('');
-  useEffect(() => { sb().from('bookings').select('id,ref,status,nights,swim_id,venue_id,swims(name,lake_id),venues(name,slug,postcode,lat,lng,phone_display,contact_phone_is_business,booking_mode,data)').eq('id', id).single().then(async r => {
+  useEffect(() => { sb().from('bookings').select('id,ref,status,nights,swim_id,venue_id,swims(name,lake_id),venues(name,slug,postcode,lat,lng,public_phone,contact_phone_is_business,booking_mode,data)').eq('id', id).single().then(async r => {
     if (r.error || !r.data) return setErr("We couldn't find that booking."); setB(r.data);
     const s = await sb().from('swims').select('id,name,map_x,map_y').eq('lake_id', (r.data as any).swims?.lake_id); setSwims(s.data || []); }); }, [id]);
   if (err) return <><header className="h">Arrival info</header><main><div className="card err" data-testid="arrival-error">{err}</div></main></>;

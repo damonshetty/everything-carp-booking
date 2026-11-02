@@ -3,12 +3,14 @@ import type { SwimState } from './types'; import { addDays, fmt, parseRange, nig
 // Damon's rule: never show club volunteers' personal names or mobiles. Only a number the venue publishes as a business/booking
 // contact (contact_phone_is_business = true) is ever shown; club waters (members only) get "Contact the club through its website".
 // Unknown / unflagged = not shown. Bailiff or secretary numbers in venue data are never shown.
-export type ContactVenue = { booking_mode?: string | null; phone_display?: string | null; contact_phone_is_business?: boolean | null; data?: any } | null | undefined;
+export type ContactVenue = { booking_mode?: string | null; public_phone?: string | null; phone_display?: string | null; contact_phone_is_business?: boolean | null; data?: any } | null | undefined;
+/** Venue columns the public API allows (phone_display is not readable by anon/anglers; use public_phone). */
+export const VENUE_COLS = 'id,slug,name,lat,lng,town,county,nation,postcode,data,status_badge,commercial_first_rank,bookable,deposit_percent,cancel_free_days,cancel_after,booking_mode,is_test,diary_mode,onboarding,claimed_by,contact_phone_is_business,public_phone';
 export type PublicContact = { kind: 'phone'; phone: string } | { kind: 'club'; url: string | null } | { kind: 'none' };
 export function publicContact(v: ContactVenue): PublicContact {
   if (!v) return { kind: 'none' };
   if (v.booking_mode === 'members_only') { const u = v.data?.url; return { kind: 'club', url: typeof u === 'string' && /^https?:\/\//.test(u) ? u : null }; }
-  return v.contact_phone_is_business === true && v.phone_display ? { kind: 'phone', phone: v.phone_display } : { kind: 'none' };
+  const ph = v.public_phone ?? (v.contact_phone_is_business === true ? v.phone_display : null); return ph ? { kind: 'phone', phone: ph } : { kind: 'none' };
 }
 export const CLUB_CONTACT = 'Contact the club through its website';
 /** postcode = the venue's own postcode field only (never a secretary's/home or gate address); bailiffPhone = the venue's public business number, if any. */

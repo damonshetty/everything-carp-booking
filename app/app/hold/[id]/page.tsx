@@ -1,4 +1,5 @@
 'use client';
+import { VENUE_COLS } from '@shared';
 import { useEffect, useState } from 'react'; import { useParams, useRouter } from 'next/navigation'; import { sb, gbp, parseRange, nightsBetween, fmt } from '@/lib/sb'; import { MARKETING_LABEL, MARKETING_SUBLINE, MARKETING_DEFAULT, consentArgs } from '@shared/consent';
 export default function Hold() {
   const { id } = useParams() as any; const r = useRouter(); const [h, setH] = useState<any>(null); const [group, setGroup] = useState<any[]>([]); const [v, setV] = useState<any>(null); const [p, setP] = useState<any[]>([]);
@@ -6,7 +7,7 @@ export default function Hold() {
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
   useEffect(() => { (async () => { const { data } = await sb().from('holds').select('*, swims(name)').eq('id', id).single(); if (!data) return setErr('Hold not found (signed in as the right user?)'); setH(data);
     if (data.group_id) setGroup((await sb().from('holds').select('*, swims(name)').eq('group_id', data.group_id)).data || []);
-    setV((await sb().from('venues').select('*').eq('id', data.venue_id).single()).data); setP((await sb().from('prices').select('*').eq('venue_id', data.venue_id).is('swim_id', null)).data || []); })(); }, [id]);
+    setV((await sb().from('venues').select(VENUE_COLS).eq('id', data.venue_id).single()).data); setP((await sb().from('prices').select('*').eq('venue_id', data.venue_id).is('swim_id', null)).data || []); })(); }, [id]);
   if (!h || !v) return <main>{err || 'Loading…'}</main>;
   const [a, d] = parseRange(h.nights); const n = nightsBetween(a, d); const pr = (k: string) => p.find(x => x.kind === k)?.amount_pence || 0;
   const anglers = 1 + party.filter(x => x.type === 'angler').length, juniors = party.filter(x => x.type === 'junior').length, guests = party.filter(x => x.type === 'guest').length;

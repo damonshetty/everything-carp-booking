@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'; import { ScrollView, Text, View, Pressable } from 'react-native'; import { router, useLocalSearchParams } from 'expo-router'; import AsyncStorage from '@react-native-async-storage/async-storage';
-import { countdown, fmt, gbp, nightsBetween, parseRange, quote, friendlyError, PartyMember, freeCancelText, todayISO, stayInfo, stayText, holdEndText, MARKETING_LABEL, MARKETING_SUBLINE, MARKETING_DEFAULT, consentArgs } from '@shared'; import { Btn, Card, Chip, Err, Field, H2, Muted, s, C, Loading } from '@/src/components/ui';
+import { VENUE_COLS, countdown, fmt, gbp, nightsBetween, parseRange, quote, friendlyError, PartyMember, freeCancelText, todayISO, stayInfo, stayText, holdEndText, MARKETING_LABEL, MARKETING_SUBLINE, MARKETING_DEFAULT, consentArgs } from '@shared'; import { Btn, Card, Chip, Err, Field, H2, Muted, s, C, Loading } from '@/src/components/ui';
 import { sb, withTimeout, TEST_MODE } from '@/src/lib/sb'; import * as hap from '@/src/lib/haptics';
 export default function Hold() {
   const { id } = useLocalSearchParams<{ id: string }>(); const [h, setH] = useState<any>(null); const [group, setGroup] = useState<any[]>([]); const [v, setV] = useState<any>(null); const [prices, setPrices] = useState<any[]>([]);
   const [party, setParty] = useState<PartyMember[]>([]); const [nm, setNm] = useState(''); const [ty, setTy] = useState<PartyMember['type']>('guest'); const [now, setNow] = useState(Date.now()); const [err, setErr] = useState<{ text: string; retry: boolean } | null>(null); const [busy, setBusy] = useState(false); const [mk, setMk] = useState(MARKETING_DEFAULT);
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
   async function load() { setErr(null); try { const { data, error } = await withTimeout(sb().from('holds').select('*, swims(name)').eq('id', id).single()); if (error) throw error; setH(data);
-    const [g, vv, pp] = await Promise.all([data.group_id ? sb().from('holds').select('*, swims(name)').eq('group_id', data.group_id) : Promise.resolve({ data: [] }), sb().from('venues').select('*').eq('id', data.venue_id).single(), sb().from('prices').select('*').eq('venue_id', data.venue_id).is('swim_id', null)]);
+    const [g, vv, pp] = await Promise.all([data.group_id ? sb().from('holds').select('*, swims(name)').eq('group_id', data.group_id) : Promise.resolve({ data: [] }), sb().from('venues').select(VENUE_COLS).eq('id', data.venue_id).single(), sb().from('prices').select('*').eq('venue_id', data.venue_id).is('swim_id', null)]);
     setGroup((g as any).data || []); setV(vv.data); setPrices(pp.data || []); } catch (e: any) { setErr(friendlyError(e)); } }
   useEffect(() => { load(); }, [id]);
   if (!h || !v) return err ? <View style={[s.screen, s.pad]}><Err text={err.text} onRetry={load} /></View> : <Loading text="Getting your hold…" />;

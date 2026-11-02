@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'; import { Alert, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
-import { addDays, fmt, parseRange, gbp, todayISO, friendlyError, arrivals, owed, calendarGrid, telUrl, type DashBooking } from '@shared';
+import { VENUE_COLS, addDays, fmt, parseRange, gbp, todayISO, friendlyError, arrivals, owed, calendarGrid, telUrl, type DashBooking } from '@shared';
 import { Btn, Card, Carp, Chip, Err, Field, H2, Loading, Muted, Ok, s, C, MIN_TAP } from '@/src/components/ui'; import { DateStrip, Stepper } from '@/src/components/DateStrip'; import { ScrollCue } from '@/src/components/ScrollCue'; import { sb } from '@/src/lib/sb'; import { useUser } from '@/src/lib/useUser'; import { useAvailability } from '@/src/lib/useAvailability';
 import * as hap from '@/src/lib/haptics';
 const DAYS = 14; const CELL: Record<string, [string, string, string]> = { free: ['#fff', '#14532d', ''], held: [C.heldBg, C.held, '⏳'], booked: [C.bookedBg, C.booked, '✕'], blocked: ['#d9d9d9', '#333', '⛔'] };
@@ -10,7 +10,7 @@ export default function Dash() { const u = useUser(); const [v, setV] = useState
     const r = await sb().from('bookings').select('id,ref,nights,status,total_pence,paid_now_pence,checked_in_at,paid_before_mark_pence,customer_name,swim_id,source,entered_by_venue,swims(name),booking_venue_private(phone)').eq('venue_id', vid).eq('status', 'confirmed').filter('nights', 'ov', `[${today},${addDays(today, DAYS)})`).limit(300);
     setBk(((r.data || []) as any[]).map(b => ({ ...b, phone: Array.isArray(b.booking_venue_private) ? b.booking_venue_private[0]?.phone : b.booking_venue_private?.phone })));
     setBlocks((await sb().from('holds').select('*, swims(name)').eq('venue_id', vid).eq('kind', 'venue_block').eq('status', 'active').order('nights')).data || []); };
-  useEffect(() => { if (!u) return; (async () => { const st = (await sb().from('venue_staff').select('venue_id, venues(*)').eq('user_id', u.id)).data?.[0] as any; if (!st) return setV(false);
+  useEffect(() => { if (!u) return; (async () => { const st = (await sb().from('venue_staff').select(`venue_id, venues(${VENUE_COLS})`).eq('user_id', u.id)).data?.[0] as any; if (!st) return setV(false);
     const sw = (await sb().from('swims').select('*').eq('venue_id', st.venue_id).order('name')).data || []; setSwims(sw); setSwim(sw[0]?.id || ''); setV(st.venues); load(st.venue_id); })(); }, [u]);
   const { rows } = useAvailability(v?.id || undefined); useEffect(() => { if (v) load(v.id); }, [rows.length]);
   async function blockRange(swimId: string, a: string, nights: number) { setMsg(''); setErr(''); // the database exclusion constraint refuses clashes

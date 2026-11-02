@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'; import Link from 'next/link'; impor
 export default function Find() {
   const [vs, setVs] = useState<any[]>([]); const [prices, setPrices] = useState<any[]>([]); const [q, setQ] = useState(''); const [mode, setMode] = useState('all');
   const [arrive, setArrive] = useState(''); const [nights, setNights] = useState(2); const [party, setParty] = useState(1); const [free, setFree] = useState<Record<number, number> | null>(null);
-  useEffect(() => { sb().from('venues').select('id,slug,name,town,county,bookable,booking_mode,phone_display,contact_phone_is_business,data').eq('is_test', true).order('name').then(r => setVs(r.data || [])); sb().from('prices').select('venue_id,kind,amount_pence').then(r => setPrices(r.data || [])); }, []);
+  useEffect(() => { sb().from('venues').select('id,slug,name,town,county,bookable,booking_mode,public_phone,contact_phone_is_business,data').eq('is_test', true).order('name').then(r => setVs(r.data || [])); sb().from('prices').select('venue_id,kind,amount_pence').then(r => setPrices(r.data || [])); }, []);
   async function search() { if (!arrive) return setFree(null); const { data } = await sb().rpc('search_free', { p_arrive: arrive, p_depart: addDays(arrive, nights), p_party: party }); setFree(Object.fromEntries((data || []).map((d: any) => [d.venue_id, d.free_swims]))); }
   const [night, setNight] = useState<any>(null); const [online, setOnline] = useState(false); const [near, setNear] = useState<Where | null>(null); const [loc, setLoc] = useState(''); const [bookable, setBookable] = useState(false);
   const dir = useDirectory(q, { mode: mode as any, night, bookOnline: online }, near);

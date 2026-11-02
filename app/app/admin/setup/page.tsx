@@ -1,4 +1,5 @@
 'use client';
+import { PublicNumberToggle } from '@/lib/PublicNumberToggle';
 // "We'll set it up for you": an admin prefills lakes, swims and prices as a DRAFT. Nothing changes for the venue until they accept it in onboarding.
 import { useEffect, useState } from 'react'; import Link from 'next/link'; import { sb } from '@/lib/sb'; import { useUser } from '@/lib/useUser';
 export default function AdminSetup() {
@@ -27,6 +28,7 @@ export default function AdminSetup() {
   return <><header className="h">Admin: we'll set it up for you</header><main>
     <div className="card"><b>Prefill a TEST venue as a draft</b>
       <label>Venue<select data-testid="admin-venue" value={vid} onChange={e => setVid(e.target.value)}>{venues.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}</select></label>
+      <PublicNumberToggle venueId={+vid} />
       <label>Lakes and swims (one lake per line: "Lake: swim, swim")<textarea data-testid="admin-lakes" rows={3} style={{ width: '100%', fontSize: 16, padding: 10 }} value={lakes} onChange={e => setLakes(e.target.value)} /></label>
       <div className="row"><label>Night £<input data-testid="admin-night" value={night} onChange={e => setNight(e.target.value)} /></label><label>Day £<input data-testid="admin-day" value={day} onChange={e => setDay(e.target.value)} /></label><label>Deposit %<input data-testid="admin-deposit" value={dep} onChange={e => setDep(e.target.value)} /></label></div>
       <label>Official source (venue website or social page)<input type="url" data-testid="admin-source" value={src} onChange={e => setSrc(e.target.value)} /></label>

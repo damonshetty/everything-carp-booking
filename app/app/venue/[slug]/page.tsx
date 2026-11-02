@@ -1,10 +1,11 @@
 'use client';
+import { VENUE_COLS } from '@shared';
 import { VenueContact } from '@/lib/Contact';
 import { useEffect, useState } from 'react'; import Link from 'next/link'; import { useParams } from 'next/navigation'; import { sb, gbp } from '@/lib/sb';
 const K: Record<string, string> = { night: 'Per night (per angler)', day: 'Day ticket', junior: 'Junior per night', guest: 'Non-fishing guest per night' };
 export default function Venue() {
   const { slug } = useParams() as any; const [v, setV] = useState<any>(null); const [p, setP] = useState<any[]>([]);
-  useEffect(() => { sb().from('venues').select('*').eq('slug', slug).single().then(r => { setV(r.data); if (r.data) sb().from('prices').select('*').eq('venue_id', r.data.id).then(x => setP(x.data || [])); }); }, [slug]);
+  useEffect(() => { sb().from('venues').select(VENUE_COLS).eq('slug', slug).single().then(r => { setV(r.data); if (r.data) sb().from('prices').select('*').eq('venue_id', r.data.id).then(x => setP(x.data || [])); }); }, [slug]);
   if (!v) return <main>Loading…</main>;
   if (!v.is_test) { const d = v.data || {}, pr = d.prices_gbp || {}, online = d.booking_url || d.permit_online_url;
     const rows = Object.entries(pr).filter(([, x]) => typeof x === 'number' && (x as number) > 0) as [string, number][];

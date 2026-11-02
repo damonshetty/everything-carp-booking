@@ -1,4 +1,5 @@
 'use client';
+import { VENUE_COLS } from '@shared';
 import { useEffect, useMemo, useRef, useState, Suspense } from 'react'; import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { sb, overlaps, addDays, fmt } from '@/lib/sb'; import { useUser } from '@/lib/useUser'; import { useAvailability } from '@/lib/useAvailability';
 const tomorrow = () => addDays(new Date().toISOString().slice(0, 10), 1);
@@ -8,7 +9,7 @@ function Book() {
   const [arrive, setArrive] = useState(sp.get('arrive') || tomorrow()); const [nights, setNights] = useState(+(sp.get('nights') || 2));
   const [sel, setSel] = useState<string | null>(null); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false); const [wmsg, setWmsg] = useState('');
   const depart = addDays(arrive, nights);
-  useEffect(() => { sb().from('venues').select('*').eq('slug', slug).single().then(async ({ data }) => { setV(data); if (!data) return;
+  useEffect(() => { sb().from('venues').select(VENUE_COLS).eq('slug', slug).single().then(async ({ data }) => { setV(data); if (!data) return;
     setLakes((await sb().from('lakes').select('*').eq('venue_id', data.id).order('name')).data || []); setSwims((await sb().from('swims').select('*').eq('venue_id', data.id).order('name')).data || []); }); }, [slug]);
   useEffect(() => { const c = sp.get('change'); if (c) sessionStorage.setItem('changeFrom', c); }, [sp]);
   const statusRef = useRef<HTMLDivElement>(null); const { rows, live, loaded, error: loadErr, retry } = useAvailability(v?.id);

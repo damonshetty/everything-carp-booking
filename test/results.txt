@@ -128,3 +128,8 @@ RESET
 - consent_023_test.sql re-run: all checks unchanged (token re-read after re-opt-in, S7).
 - consent.spec 7/7 (adds S2 Next+Expo save-failure notice, S6 Expo switch error, N3 incomplete link). booking.spec full flow: now retries dates until Swim 2 is free (old flake), 3/3.
 - run-all.sh: jest 34/34, tsc app+mobile OK, Expo + Next builds OK, Playwright 62/63 (only fail = old booking.spec flake, fixed after the run, 3/3).
+
+## 2026-11-02 review 4e57f04 (migration 025, TEST project)
+- review_025_test.sql (rolled back): default_exempt=off [abc]=12 [0]=12 [-1]=12 [999]=12 [12m]=12 []=12 [6]=6 [24]=24 [1]=1 warnings=6 missing_exempt_A=NULL run=true/true (failed step recorded, other step still ran) error_alert=true angler_sees_alerts=0 admin_sees_alerts=true cron=retention-nightly
+- consent_023 + review_024 re-run (set exempt 'on' explicitly to test that path): all checks unchanged.
+- run-all.sh: jest 34/34, tsc app+mobile OK, Expo + Next builds OK, Playwright 64/64 (adds admin alerts section, 44px Open Account).

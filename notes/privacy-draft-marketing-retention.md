@@ -15,7 +15,7 @@ Code note: Damon approved the test-build opt-in and the 12-month removal on 1 No
 | Taking and running your booking | your name, party names (including juniors), dates, swim, amounts | contract (6(1)(b)) |
 | Booking messages (confirmation, reminders) | email, booking details | contract (6(1)(b)) |
 | News and offers by email, only if you tick the box | email | consent (6(1)(a)); PECR reg. 22 |
-| Fraud prevention and keeping the service secure | account, device and log data | legitimate interests (6(1)(f)) |
+| Fraud prevention and keeping the service secure | account data and server/database logs | legitimate interests (6(1)(f)) |
 | Accounts and tax records | booking dates, amounts, refs | legal obligation (6(1)(c)) |
 | Bookings a venue enters itself (phone, cash, walk-in, imports) | what the venue types in | the venue is the controller; we are its processor [DAMON – venue agreement] |
 
@@ -28,14 +28,14 @@ Code note: Damon approved the test-build opt-in and the 12-month removal on 1 No
 ## Sharing
 - **The venue you book with:** it sees your name, party names and booking details. Venues never see your marketing choice.
 - **Stripe** (payments, later): it handles card details. We never see or store card numbers.
-- **Supabase** (our database and hosting, processor). Region: UK/EU (London, eu-west-2). International transfers: [DAMON – confirm none, or list them with safeguards].
+- **Supabase** (our database and hosting, processor). Region: [DAMON - confirm] (the test project is in AWS eu-west-2, London; confirm for the live project and Supabase's sub-processors). International transfers: [DAMON – confirm none, or list them with safeguards].
 - **Email/text provider** (later, processor): [DAMON – to name].
 - We don't sell your data.
 
 ## How long we keep it
 - **Booking names, party names, phone numbers and venue notes:** removed 12 months after your fishing date [DAMON: is 12 months right? shorter for venue-entered bookings?].
-- **Opted-in anglers:** [DAMON – open] in the current test build, booking names are kept while you're opted in. The reviewer recommends removing them at 12 months like everyone else, since marketing only needs your email.
-- **Dates, amounts and booking refs:** these are kept for accounts and disputes. For online bookings they **stay linked to your account and email** until you delete your account. [DAMON] They are then deleted after the financial-records period (about 6 years; not built yet).
+- **Opted-in anglers:** [DAMON – open] the test build now clears their booking names at 12 months like everyone else (safe default). Keeping them while opted in is a one-line switch if Damon wants it.
+- **Dates, amounts and booking refs:** these are kept for accounts and disputes. For online bookings they **stay linked to your account and email**. [DAMON - decide: add delete-account] (there is no delete-account option in the app yet; until there is, ask us by email to delete your account). They are then deleted after the financial-records period (about 6 years; not built yet).
 - **Messages queue, waitlist entries, expired holds and venue-claim logs:** removed or unlinked from you 12 months after the dates or the event (each period can be changed).
 - **Marketing consent record:** kept while you're opted in, and afterwards as proof of what you chose [DAMON – how long].
 - **Backups:** our database provider keeps backup copies, which are overwritten after [DAMON – N days, depends on the Supabase plan and point-in-time recovery]. Deleted data can stay in those copies until then.

@@ -8,7 +8,7 @@ export default function Booking() {
   const [a, d] = parseRange(b.nights); const party = (b.party || []) as any[];
   async function cancel() { if (!confirm('Cancel this booking?')) return; const { data, error } = await sb().rpc('cancel_booking', { p_booking_id: b.id }); if (error) setErr(error.message); else { setMsg(data); load(); } }
   return <><header className="h">Booking {b.ref}</header><main>
-    {b.status === 'confirmed' && <div className="ok" data-testid="confirmed">Booked! Show this ticket to the bailiff.</div>}{newsFailed && <div className="err" role="alert" data-testid="news-failed">{CONSENT_SAVE_FAILED} <Link href="/account">Open Account</Link></div>}
+    {b.status === 'confirmed' && <div className="ok" data-testid="confirmed">Booked! Show this ticket to the bailiff.</div>}{newsFailed && <div className="err" role="alert" data-testid="news-failed">{CONSENT_SAVE_FAILED}<Link className="btn sec" data-testid="news-failed-account" href="/account" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 44, marginTop: 8 }}>Open Account</Link></div>}
     <div className="card" style={{ textAlign: 'center' }}>{qr && b.status === 'confirmed' && <img src={qr} alt="QR ticket" data-testid="qr" width={200} height={200} />}<div className="muted">Test QR ticket: {b.ref}</div></div>
     <div className="card"><b>{b.venues.name}</b><div>{b.is_exclusive ? 'Whole lake exclusive' : b.swims.name}</div><div>{fmt(a)} to {fmt(d)}</div>
       <div>Party: you{party.map(p => `, ${p.name} (${p.type})`).join('')}</div>

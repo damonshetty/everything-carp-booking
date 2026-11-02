@@ -5,6 +5,7 @@ declare A uuid := '11111111-1111-1111-1111-111111111111'; B uuid := '22222222-22
   as_user text := 'select set_config(''request.jwt.claims'', json_build_object(''sub'',$1,''role'',''authenticated'')::text, true)';
 begin
   set constraints holds_waitlist, holds_waitlist_delete immediate;
+  update private.settings set value = 'on' where key = 'retention_exempt_opted_in';  -- this older test checks the exemption path; default is now 'off' (025)
   delete from marketing_consent where user_id in (A, B);
   perform set_config('role','authenticated',true);
   -- default: no row = not opted in
@@ -49,6 +50,6 @@ begin
   res := res || 'M_name=' || coalesce((select customer_name from bookings where id = bM), 'NULL') || ' M_phone=' || coalesce((select phone from booking_venue_private where booking_id = bM), 'NULL') || ' M_notes=' || coalesce((select notes from booking_venue_private where booking_id = bM), 'NULL') || ' ';
   res := res || 'A_kept=' || coalesce((select customer_name from bookings where id = bA), 'NULL') || ' recent_kept=' || coalesce((select customer_name from bookings where id = bR), 'NULL') || ' ';
   n := private.anonymise_old_bookings(); res := res || 'run2_changed=' || n || ' ';
-  res := res || 'cron=' || exists (select 1 from cron.job where jobname = 'retention-anonymise' and schedule = '15 3 * * *') || ' ';
+  res := res || 'cron=' || exists (select 1 from cron.job where jobname = 'retention-nightly' and schedule = '15 3 * * *') || ' ';
   raise exception 'RESULT: %', res;
 end $t$;

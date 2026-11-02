@@ -57,7 +57,7 @@ test('Next S2: if saving the news choice fails, the ticket says so and points to
   await p.goto(N + `/venue/example-lakes-test/book?arrive=${future()}&nights=1`); await p.getByTestId('live').filter({ hasText: 'Live' }).waitFor();
   await p.locator('button.swim[data-testid^="swim-"]:not([disabled])').first().click(); await p.getByTestId('hold').click(); await p.waitForURL(/\/hold\//);
   await expect(p.getByTestId('marketing-optin')).toContainText('by email'); await p.getByTestId('marketing-optin').click(); await p.getByTestId('test-confirm').click(); await p.waitForURL(/news=failed/);
-  await expect(p.getByTestId('news-failed')).toContainText("Couldn't save your news choice. You can set it in Account."); await p.screenshot({ path: 'shots/consent-05-next-save-failed.png' });
+  await expect(p.getByTestId('news-failed')).toContainText("Couldn't save your news choice. You can set it in Account."); await p.screenshot({ path: 'shots/consent-05-next-save-failed.png' }); expect((await p.getByTestId('news-failed-account').boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await p.goto(N + '/account'); await expect(p.getByTestId('account-marketing-checkbox')).toBeEnabled({ timeout: 15000 }); await p.getByTestId('account-marketing-checkbox').click();
   await expect(p.getByTestId('account-marketing-error')).toContainText("Couldn't save that"); await expect(p.getByTestId('account-marketing-checkbox')).not.toBeChecked();
 });
@@ -76,4 +76,9 @@ test('Expo S2 + S6: save failure after booking is shown with an Account button; 
 });
 test('Unsubscribe N3: missing token explains what to do', async ({ page }) => {
   await page.goto(N + '/unsubscribe'); await expect(page.getByTestId('unsub-incomplete')).toContainText('This link is incomplete. Turn off news in Account.'); await page.screenshot({ path: 'shots/consent-06-unsub-incomplete.png' });
+});
+
+test('Admin S2: retention alerts section on the admin page (internal, never sent)', async ({ page }) => {
+  await login(page, 'admin'); await page.goto(N + '/admin/setup'); await expect(page.getByTestId('ops-alerts')).toContainText('System alerts (internal, never sent)', { timeout: 15000 });
+  await page.getByTestId('ops-alerts').scrollIntoViewIfNeeded(); await page.screenshot({ path: 'shots/consent-07-admin-alerts.png' });
 });

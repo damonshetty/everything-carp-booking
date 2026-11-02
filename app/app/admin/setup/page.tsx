@@ -5,10 +5,11 @@ export default function AdminSetup() {
   const u = useUser(); const [admin, setAdmin] = useState<boolean | null>(null); const [venues, setVenues] = useState<any[]>([]); const [vid, setVid] = useState('900010');
   const [lakes, setLakes] = useState('Big Pit: Peg 1, Peg 2, Peg 3'); const [night, setNight] = useState('25'); const [day, setDay] = useState('10'); const [dep, setDep] = useState('25'); const [msg, setMsg] = useState(''); const [drafts, setDrafts] = useState<any[]>([]);
   const [src, setSrc] = useState('https://example.com/test-venue'); const [checked, setChecked] = useState(new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' }));
-  const [claims, setClaims] = useState<any[]>([]); const [log, setLog] = useState<any[]>([]); const [codes, setCodes] = useState<any[]>([]);
+  const [claims, setClaims] = useState<any[]>([]); const [log, setLog] = useState<any[]>([]); const [codes, setCodes] = useState<any[]>([]); const [alerts, setAlerts] = useState<any[]>([]);
   const load = async () => { setDrafts((await sb().from('venue_drafts').select('id,venue_id,status,created_at,source_url,checked_at,venues(name)').order('created_at', { ascending: false }).limit(10)).data || []);
     setClaims((await sb().from('venue_claims').select('id,venue_id,user_id,created_at,codes_sent,venues(name)').eq('status', 'pending').order('created_at')).data || []);
     setLog((await sb().from('venue_claim_log').select('id,venue_id,actor,action,at').order('at', { ascending: false }).limit(15)).data || []);
+    setAlerts((await sb().from('ops_alerts').select('id,at,level,source,message,detail').order('at', { ascending: false }).limit(20)).data || []);
     setCodes((await sb().from('claim_code_outbox').select('id,venue_id,to_contact,body,created_at').order('created_at', { ascending: false }).limit(5)).data || []); };
   const when = (t: string) => new Date(t).toLocaleString('en-GB', { timeZone: 'Europe/London', dateStyle: 'medium', timeStyle: 'short' });
   async function decide(id: string, ok: boolean) { const { data, error } = await sb().rpc('admin_decide_claim', { p_claim: id, p_approve: ok }); setMsg(error ? error.message : data?.ok ? (ok ? 'Claim approved.' + (data.note === 'existing_staff_role_kept' ? ' They were already staff, so their role was kept.' : '') : 'Claim rejected.') : String(data?.reason)); load(); }
@@ -33,5 +34,7 @@ export default function AdminSetup() {
     <div className="card" data-testid="admin-code-outbox"><b>Claim code outbox (TEST stub, never sent)</b>{codes.map(c => <div key={c.id} className="muted">To {c.to_contact} · {when(c.created_at)}: {c.body}</div>)}</div>
     <div className="card" data-testid="admin-claim-log"><b>Claim log</b>{log.map(l => <div key={l.id} className="muted" data-testid="admin-log-row">{when(l.at)} · venue {l.venue_id} · {l.action} · by {l.actor ? String(l.actor).slice(0, 8) : 'system'}</div>)}</div>
     <div className="card"><b>Recent drafts</b>{drafts.map(d => <div key={d.id} className="muted" data-testid="admin-draft-row">{d.venues?.name}: {d.status}{d.source_url ? ' · source ' + d.source_url + ' checked ' + new Date(d.checked_at + 'T12:00:00Z').toLocaleDateString('en-GB') : ''} · {new Date(d.created_at).toLocaleString('en-GB', { timeZone: 'Europe/London', dateStyle: 'medium', timeStyle: 'short' })}</div>)}</div>
-  </main></>;
+  <div className="card" data-testid="ops-alerts"><b>System alerts (internal, never sent)</b><div className="muted">Nightly retention problems show here, e.g. a bad setting or a failed run.</div>
+      {alerts.length === 0 ? <div data-testid="ops-alerts-none">No alerts.</div> : alerts.map(a => <div key={a.id} data-testid="ops-alert" className={a.level === 'error' ? 'err' : 'muted'}>{when(a.at)} · {a.level} · {a.source}: {a.message}{a.detail?.key ? ` (${a.detail.key} = "${a.detail.value ?? 'missing'}")` : ''}{a.detail?.error ? ` (${a.detail.error})` : ''}</div>)}</div>
+    </main></>;
 }

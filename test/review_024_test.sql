@@ -5,6 +5,7 @@ declare A uuid := '11111111-1111-1111-1111-111111111111'; B uuid := '22222222-22
   as_user text := 'select set_config(''request.jwt.claims'', json_build_object(''sub'',$1,''role'',''authenticated'')::text, true)';
 begin
   set constraints holds_waitlist, holds_waitlist_delete immediate;
+  update private.settings set value = 'on' where key = 'retention_exempt_opted_in';  -- this older test checks the exemption path; default is now 'off' (025)
   delete from marketing_consent where user_id in (A, B);
   perform set_config('role','authenticated',true); execute as_user using A;
   r := set_marketing_consent(true, 'web'); res := res || 'channel=' || (r->>'channel') || ' version=' || (select wording_version from marketing_consent) || ' ';
@@ -36,6 +37,6 @@ begin
   r := private.retention_other(); res := res || 'other=' || r::text || ' ';
   res := res || 'old_hold_unlinked=' || ((select user_id from holds where id = h) is null) || ' ';
   res := res || 'rerun_other=' || private.retention_other()::text || ' ';
-  res := res || 'cron2=' || (select count(*) from cron.job where jobname in ('retention-anonymise','retention-other')) || ' ';
+  res := res || 'cron2=' || (select count(*) from cron.job where jobname like 'retention%') || ' ';  -- 025: one nightly runner
   raise exception 'RESULT: %', res;
 end $t$;

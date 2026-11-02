@@ -13,7 +13,7 @@ test('template downloads and has the expected columns', async ({ page }) => {
 });
 
 test('clean import from XLSX (UK dates, guessed headers), then live Booked for anglers, then undo frees it live', async ({ browser }) => {
-  const d = fileDate('import'); const B = await userPage(browser, 'b'); await B.goto(`/venue/example-lakes-test/book?arrive=${d}&nights=2`); await expect(B.getByTestId('live')).toContainText('Live');
+  const d = fileDate('import'); const B = await userPage(browser, 'b'); await B.goto(`/venue/example-lakes-test/book?arrive=${d}&nights=2`); await expect(B.getByTestId('live')).toContainText('Live', { timeout: 15000 });
   for (const s of ['1', '2', '3']) await expect(B.getByTestId(`state-Swim-${s}-TEST-`)).toHaveText('✓ Available');
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([HDR,
     ['Swim 1', uk(d), uk(plus(d, 2)), '', 'Test Import One', '2', '£40', 'Phone', '07700 900001', 'fake'],

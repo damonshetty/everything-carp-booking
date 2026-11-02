@@ -30,7 +30,8 @@ declare want jsonb := '{"11111111-1111-1111-1111-111111111111":"angler-a@example
 begin
   select count(*) into n from auth.users u join jsonb_each_text(want) w on u.id = w.key::uuid and lower(u.email) = w.value;
   if n <> 5 then raise exception 'refusing to seed: only % of the 5 @example.com test accounts exist (is this the TEST project?)', n; end if;
-  insert into private.settings (key, value) values ('environment', 'test') on conflict (key) do update set value = 'test';
+  if (select value from private.settings where key = 'environment') is distinct from 'test' then
+    raise exception 'refusing to seed: environment is % (it must be exactly ''test''; run test/set_environment_test.sql on the TEST project first)', coalesce((select value from private.settings where key = 'environment'), 'missing'); end if;
   update private.settings set value = 'on' where key = 'test_mode';
   insert into private.test_users (user_id, label) values
     ('11111111-1111-1111-1111-111111111111', 'a'), ('22222222-2222-2222-2222-222222222222', 'b'),

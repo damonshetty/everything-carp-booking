@@ -5,6 +5,7 @@ Everything built so far is a TEST copy only. Nothing here is done for production
 Legal points are Damon's decisions; these notes are not legal advice.
 
 ## A. Keep test-only things out of production (or disabled)
+- [ ] Deploy step: set environment = 'production' on EVERY non-test project (`insert into private.settings values ('environment','production') on conflict (key) do update set value = 'production'`). Only the TEST project gets environment = 'test', set by hand (test/set_environment_test.sql). The seed refuses unless it's exactly 'test', so a seed run by mistake on prod is refused twice (environment + the five test accounts).
 - [ ] Don't apply the test seed (`test/seed_test_project.sql`) anywhere real. A fresh DB has test_mode off (029), and 029's guard plus `require_test_mode()` keep it off unless environment = 'test'.
 - [ ] Leave these out of the production build, or confirm they refuse (they all call require_test_mode, 029–031):
   - test_confirm_booking (confirms WITHOUT payment);
@@ -13,12 +14,14 @@ Legal points are Damon's decisions; these notes are not legal advice.
   - claim_test_venue, onb_stripe_stub, admin_save_draft (TEST-only path), and onb_finish's online path.
 - [ ] Exclude the TEST venues (id >= 900000 / venues.is_test) and their fixtures from production: the 'acct_TEST_FIXTURE_*' payout rows (020), test swims, prices and bookings.
   - These real staff actions still have is_test-only behaviour and are NOT behind require_test_mode: staff_check_in / mark_paid / undo (007/008) and the venues_directory_not_bookable constraint.
-- [ ] Test-login route (/api/test-login): it must not exist in production (review b54987c M1: it only checks the Host header). It already returns 404 under NODE_ENV=production with the flag (a31b103). Confirm this on the real deploy.
+- [ ] Test-login route (/api/test-login): it must not exist in production. The early version checked only the Host header (b54987c M1). It now goes through testLoginAllowed, which uses a socket stamp (local socket only), not the Host header, and it returns 404 under NODE_ENV=production (a31b103). Leave the route out of the production build, and confirm it 404s on the real deploy.
 - [ ] Outbox can't send (CHECK sent_at IS NULL, no mail/SMS library). Choosing the real sending provider is Damon's decision, and so is when to switch it on.
 
 ## B. Payments, refunds, venues
 - [ ] Real refunds: cancel_booking only writes the note "Full refund (test mode: no money moved)" and moves no money. Wire in real refunds (Stripe) and plain cancel wording before launch (085296f S2).
 - [ ] Real Stripe Connect onboarding (onb_stripe_stub is a stub with charges disabled).
+- [ ] BUILD: online booking only when the venue's Stripe charges are enabled (private.venue_ready / venue_payouts.charges_enabled). Keep the 020 bookable guard and recheck triggers (venues_bookable_guard, venues_recheck_bookable on payouts/swims/prices) on production, and test them there.
+- [ ] BUILD: claim verification and approval route before any real venue claims (no staff rights until verified and approved).
 - [ ] **Damon:** how real venues become bookable at launch. This replaces the is_test checks in onb_finish, claim, drafts and the bookable guard.
 - [ ] **Damon:** the claim verification route for real venues. Claiming has no real verification yet (b54987c M2, a31b103).
 - [ ] **Damon:** confirm the waitlist decisions recorded in 016 (offer hold, venue override, reopen priority) and the 30-minute exclusive offer window (16847ea, a31b103, ba57aed/da86391).

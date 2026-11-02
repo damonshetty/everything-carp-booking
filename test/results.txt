@@ -164,3 +164,9 @@ N1: the keep-out-of-production list is extended in 031. N2: the seed refuses unl
 review_031_test: claim_refused draft_refused stub_refused finish_online_refused diary_finish_not_test_gated seed_env_refused.
 notes/LAUNCH-CHECKLIST.md collects every before-launch item and Damon decision from all review notes.
 Full: jest 34/34, tsc OK, expo/next OK, Playwright 65/66. The one failure was import.spec ("Live" realtime badge not shown once); it was re-run 3x and passed 12/12.
+
+== 2026-11-02 ~05:45 GMT, review 5b84778 (TEST only, nothing sent)
+S1: environment='test' is set by hand on the TEST project (new test/set_environment_test.sql, run). The seed now needs environment exactly 'test'; a missing environment is refused. The guard already treats anything but 'test' as not test, so it's unchanged. LAUNCH-CHECKLIST: the deploy sets environment='production' on every non-test project.
+S2: added two checklist build items: online booking only when venue_ready / charges_enabled, with the 020 guards kept and tested on prod; claim verification and approval before real claims. N1: the import.spec Live check now waits 15s. N2: corrected the checklist's test-login wording (testLoginAllowed + socket stamp).
+SQL: 029, 030 and 031 tests pass; 031 adds seed_missing_refused.
+Full: jest 34/34, tsc OK, expo/next OK, Playwright 65/66. mobile.spec timed out waiting for book-now in a slow run (11.4m); re-run 2x: 2/2.

@@ -56,3 +56,7 @@ Legal points are Damon's decisions; these notes are not legal advice.
 - [ ] Nightly retention: a cancel or timeout stops the whole run, and its in-transaction alert is rolled back. The admin page's 36-hour "no successful run" check is the only signal (027). Decide whether that's enough, or add an external monitor.
 - [ ] lock_timeout is set for the whole run transaction (fine under cron). Note it applies to any later statements if the run is called by hand (f907ab2 N2).
 - [ ] Keep booking rules in one place, in the Postgres RPCs and @ec/shared (16847ea point 1).
+
+## Known flaky tests (noted 2026-11-02, TEST build)
+- Full Playwright suite under load (3fd906d run): booking.spec "full flow … self-cancel", builder.spec "one test booking writes exactly one confirmation + one reminder", onb.spec "angler messages land in the test outbox" timed out / saw stale state. Re-running the 3 files alone: 13/13 pass. Likely outbox/confirm timing under parallel load; fix (longer polls or serial band) before launch.
+- Next full run (this cycle): import.spec "clean import from XLSX" timed out waiting for "Imported 3 bookings" once; passes alone (4/4). Same load-timing family.

@@ -196,3 +196,10 @@ Shots: app/shots/contacts-toggle-off.png, contacts-toggle-on.png, contacts-admin
 039: owner rule accepts bracketed club acronyms / "AA". 040: Setup toggle club flag uses the same rule.
 Counts: numbers switched on 0 (no directory venue has a published phone; test 900001/2/4 already on; 900010 unverified + 900003 club stay off); addresses moved 496; owners moved 17; CSV rows 502 (notes/contact-review-for-damon.csv, no removed values copied).
 Tests: review_038 all pass; review_035/036 pass; jest 37/37; full Playwright 75 passed, 3 failed under load (booking/builder/onb outbox timing) -> re-run of those 3 files 13/13 passed.
+
+== 2026-11-02 cycle: MR review of 3fd906d - directory phones + official fishery addresses (TEST only) ==
+Import never mapped phone; backfilled from local /workspace/carp-directory.csv (read-only) via scripts/backfill_directory_contacts.py (generated SQL not committed). 839/1076 venues matched by slug or name+postcode.
+Phones backfilled 393: ON 275 (official_fishery source, walk_up/prebook, not club), OFF 118 (clubs/members/group, council/CRT, unclear). Club leak check 0.
+Addresses (496 protected before): restored 196 (commercial, street equals directory official-site record, not house-number style; address_kind=official_fishery_site); kept protected 300 (163 club waters postcode-only, 137 unclear). No official sites fetched.
+CSV notes/contact-review-for-damon.csv: 151 rows (unclear addresses + owner names).
+Tests: review_038 pass; contacts + contacts-lock 5/5; jest 37/37; full Playwright 77 passed, 1 failed (import.spec timing) -> passes alone 4/4. Flaky notes in notes/LAUNCH-CHECKLIST.md (3 from last run + this one).

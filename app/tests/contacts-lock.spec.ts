@@ -25,7 +25,13 @@ test('Setup toggle: owner/staff switch the public booking number off and on; ang
 test('directory rules: no street lines or private owner names via the public API; phone provenance hidden', async () => {
   const sb = createClient(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY);
   expect((await sb.from('venues').select('id,phone_source').limit(1)).error?.message || '').toMatch(/permission denied/);
-  const st = await sb.from('venues').select('id').eq('is_test', false).or('data->>street.neq.,data->>street2.neq.'); expect(st.error).toBeNull(); expect(st.data!.length).toBe(0);
+  // street lines only where they match the fishery's official-site address, never on club waters
+  const st = await sb.from('venues').select('id,booking_mode,data').eq('is_test', false).or('data->>street.neq.,data->>street2.neq.'); expect(st.error).toBeNull();
+  expect(st.data!.length).toBeGreaterThan(0); for (const v of st.data!) { expect(v.data.address_kind).toBe('official_fishery_site'); expect(['walk_up', 'prebook']).toContain(v.data.booking_type); }
+  // backfilled directory numbers: shown for commercial fisheries only, never for club / members-only waters
+  const ph = await sb.from('venues').select('id,public_phone,booking_mode,data').eq('is_test', false).not('public_phone', 'is', null);
+  expect(ph.data!.length).toBeGreaterThan(0); for (const v of ph.data!) { expect(['walk_up', 'prebook']).toContain(v.data.booking_type); expect(v.booking_mode).not.toBe('members_only'); }
+  const club = await sb.from('venues').select('id').eq('is_test', false).in('data->>booking_type', ['members_only', 'group_only']).not('public_phone', 'is', null); expect(club.data!.length).toBe(0);
   const fr = await sb.rpc('search_venues', { q: 'Paul Bowman' }); expect(fr.error).toBeNull(); expect(fr.data!.length).toBe(0);
   const pub = await sb.from('venues').select('id,public_phone').in('id', [900001, 900003, 900010]).order('id'); expect(pub.data!.map(v => v.public_phone)).toEqual(['01632 960001', null, null]);
 });

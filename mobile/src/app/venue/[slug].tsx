@@ -1,5 +1,5 @@
 import { useEffect } from 'react'; import { Linking, ScrollView, Text, View } from 'react-native'; import { router, useLocalSearchParams, Stack } from 'expo-router';
-import { gbp } from '@shared'; import { Btn, Card, Err, H2, Loading, Muted, Tag, s } from '@/src/components/ui'; import { useCached } from '@/src/lib/useCached'; import { fetchVenue } from '@/src/lib/venues'; import { ago, pushRecent } from '@/src/lib/cache'; import { Weather } from '@/src/components/Weather';
+import { gbp, publicContact, CLUB_CONTACT, telUrl } from '@shared'; import { Btn, Card, Err, H2, Loading, Muted, Tag, s } from '@/src/components/ui'; import { useCached } from '@/src/lib/useCached'; import { fetchVenue } from '@/src/lib/venues'; import { ago, pushRecent } from '@/src/lib/cache'; import { Weather } from '@/src/components/Weather';
 export default function VenuePage() {
   const { slug, arrive, nights } = useLocalSearchParams<{ slug: string; arrive?: string; nights?: string }>(); const { data, at, err, refresh } = useCached('venue:' + slug, () => fetchVenue(slug));
   useEffect(() => { pushRecent(slug); }, [slug]);
@@ -10,7 +10,7 @@ export default function VenuePage() {
     {err && <Err text={`Offline: details saved ${at ? ago(at) : ''}. Booking needs signal.`} onRetry={refresh} />}
     <Card><H2>{v.name}</H2><Muted>{v.town}, {v.county}</Muted><View style={s.row}><Tag title={v.booking_mode === 'members_only' ? 'Members only' : 'Day ticket'} /><Tag title={`${swims.length} swims · ${lakes.length} lake${lakes.length > 1 ? 's' : ''}`} /></View></Card>
     {v.bookable ? <Btn testID="book-now" title="Book now" label="Book now: pick a swim" onPress={() => router.push(`/book/${slug}${arrive ? `?arrive=${arrive}&nights=${nights}` : ''}`)} />
-      : <Card testID="call-to-book"><H2>Call to book</H2><Muted>This venue doesn't take online bookings yet.</Muted><Btn title={`Call ${v.phone_display || 'venue'}`} label={`Call to book on ${v.phone_display}`} onPress={() => v.phone_display && Linking.openURL('tel:' + v.phone_display.replace(/\s/g, ''))} /><Muted>Fake test number (Ofcom drama range).</Muted></Card>}
+      : <Card testID="call-to-book"><H2>Book by phone or email</H2><Muted>This venue doesn't take online bookings yet.</Muted>{(c => c.kind === 'phone' ? <Btn title={`Call ${c.phone}`} label={`Call to book on ${c.phone}`} onPress={() => Linking.openURL(telUrl(c.phone))} /> : c.kind === 'club' ? <Btn testID="club-contact" title={CLUB_CONTACT} onPress={() => c.url && Linking.openURL(c.url)} /> : <Muted testID="contact-none">No public booking number listed yet</Muted>)(publicContact(v))}</Card>}
     <Card style={{ marginTop: 12 }}><H2>Prices</H2><Text style={s.t}>Night {gbp(pk('night'))}{pk('day') ? ` · Day ${gbp(pk('day'))}` : ''}</Text>{pk('junior') ? <Text style={s.t}>Junior {gbp(pk('junior'))} · Guest {gbp(pk('guest'))}</Text> : null}<Text style={s.t}>Booking fee: £0, always</Text>
       <Muted>{v.deposit_percent ? `${v.deposit_percent}% deposit online, rest at the venue. ` : ''}Free cancellation up to {v.cancel_free_days} days before arrival.</Muted></Card>
     <Weather lat={(v as any).lat} lng={(v as any).lng} />

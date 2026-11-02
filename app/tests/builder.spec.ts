@@ -7,7 +7,7 @@ const bookableCount = async () => { const r = await fetch(env.SUPABASE_URL + '/r
 test('Next: non-bookable venues show Book by phone/email with their listed phone link; Bookable filter count = booking-enabled venues', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); const n = await bookableCount(); expect(n).toBeGreaterThan(0);
   await page.goto('/'); const reed = page.getByTestId('venue-test-reed-lakes');
-  await expect(reed.getByTestId('label-phone')).toHaveText('Book by phone/email'); await expect(reed.getByTestId('contact-link')).toHaveAttribute('href', 'tel:01632960003');
+  await expect(reed.getByTestId('label-phone')).toHaveText('Book by phone/email'); await expect(reed.getByTestId('club-contact')).toHaveText('Contact the club through its website'); await expect(reed.getByTestId('club-contact')).toHaveAttribute('href', /^https:\/\//); await expect(reed).not.toContainText('01632');
   await expect(page.getByTestId('venue-example-lakes-test').getByTestId('label-bookable')).toHaveText('Bookable');
   await expect(page.locator('a a')).toHaveCount(0); // no nested links
   const site = page.getByTestId('site-link').first(); await expect(site).toHaveAttribute('href', /^https?:\/\//); await expect(site).toHaveText(/Book on their site|Contact details on their site/);
@@ -20,7 +20,7 @@ test('Next: non-bookable venues show Book by phone/email with their listed phone
 test('Expo: Bookable chip shows and filters to the booking-enabled count; Reed Lakes shows its phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); const n = await bookableCount();
   await page.goto(E + '/'); const reed = page.getByTestId('venue-test-reed-lakes'); await expect(reed).toBeVisible({ timeout: 20000 });
-  await expect(reed).toContainText('Book by phone/email'); await expect(page.getByTestId('contact-link').filter({ hasText: 'Call 01632 960003' })).toBeVisible();
+  await expect(reed).toContainText('Book by phone/email'); await expect(page.getByTestId('club-contact').first()).toContainText('Contact the club through its website'); await expect(page.getByText('Call 01632 960003')).toHaveCount(0);
   await expect(page.getByTestId('filter-bookable')).toContainText(`Bookable (${n})`); await page.screenshot({ path: MSHOT('expo-find') });
   await page.getByTestId('filter-bookable').click(); await expect(page.getByTestId('count')).toHaveText(new RegExp('^' + n + ' bookable TEST venue'));
   await expect(page.getByTestId('label-bookable')).toHaveCount(n); await expect(page.getByTestId('label-phone')).toHaveCount(0); await expect(page.getByTestId('bk-note')).toBeVisible();

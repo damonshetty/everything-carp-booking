@@ -6,7 +6,7 @@ test('find: search, day-ticket/members filter, call to book', async ({ page }) =
   await page.goto('/'); await expect(page.getByTestId('test-banner')).toBeVisible();
   await expect(page.getByTestId('venue-example-lakes-test')).toBeVisible();
   await page.getByTestId('mode-members_only').click(); await expect(page.getByTestId('venue-test-reed-lakes')).toBeVisible(); await expect(page.getByTestId('venue-example-lakes-test')).toHaveCount(0);
-  await page.getByTestId('venue-test-reed-lakes').click(); await expect(page.getByTestId('call-to-book')).toContainText('01632 960003'); await expect(page.getByTestId('book-now')).toHaveCount(0);
+  await page.getByTestId('venue-test-reed-lakes').click(); await expect(page.getByTestId('call-to-book')).toContainText('Contact the club through its website'); await expect(page.getByTestId('call-to-book')).not.toContainText('01632'); await expect(page.getByTestId('book-now')).toHaveCount(0);
 });
 
 test('live: B sees A\'s hold appear via Realtime, and B cannot take the same swim', async ({ browser }) => {

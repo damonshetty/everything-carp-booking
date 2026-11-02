@@ -1,4 +1,4 @@
-import { stayInfo, stayText, freeCancelUntil, freeCancelText, STATUS, MAP_KEY, swimDetail, mapsUrl, telUrl, owed, arrivals, calendarGrid, STATE_LABEL } from '../src';
+import { publicContact, directionsUrl, stayInfo, stayText, freeCancelUntil, freeCancelText, STATUS, MAP_KEY, swimDetail, mapsUrl, telUrl, owed, arrivals, calendarGrid, STATE_LABEL } from '../src';
 test('stay times on date picker and ticket', () => {
   const s = stayInfo({ data: { arrive_from: '12:00', leave_by: '11:00', rules_list: ['Barbless'], gate_postcode: 'TE5 7AA (example)', bailiff_phone: '01632 960101' } });
   expect(stayText('2027-03-28', '2027-03-30', s)).toBe('Arrive from 12:00 Sun 28 Mar · Leave by 11:00 Tue 30 Mar');
@@ -37,3 +37,14 @@ describe('refundPreview mirrors cancel_booking', () => {
   it('session started cannot cancel', () => expect(refundPreview('2027-06-01', '2027-06-01', 7, 'full_refund', 900).canCancel).toBe(false));
 });
 describe('holdEndText', () => { it('says what happens at 0, in UK time', () => expect(holdEndText('2027-01-10T14:05:00Z')).toBe('Held until 14:05, then the swim is released for others to book')); });
+
+test("Damon's rule: only business-flagged venue numbers; club waters point to the website; unsure = hidden", () => {
+  expect(publicContact({ booking_mode: 'day_ticket', phone_display: '01632 960001', contact_phone_is_business: true })).toEqual({ kind: 'phone', phone: '01632 960001' });
+  expect(publicContact({ booking_mode: 'day_ticket', phone_display: '07700 900123' })).toEqual({ kind: 'none' });
+  expect(publicContact({ booking_mode: 'day_ticket', phone_display: '07700 900123', contact_phone_is_business: null })).toEqual({ kind: 'none' });
+  expect(publicContact({ booking_mode: 'members_only', phone_display: '07700 900123', contact_phone_is_business: true, data: { url: 'https://club.example' } })).toEqual({ kind: 'club', url: 'https://club.example' });
+  expect(publicContact({ booking_mode: 'members_only', data: { url: 'javascript:alert(1)' } })).toEqual({ kind: 'club', url: null });
+  const s = stayInfo({ postcode: null, booking_mode: 'day_ticket', phone_display: '01632 960001', data: { gate_postcode: 'SEC 1RY', bailiff_phone: '07700 900111' } });
+  expect(s.postcode).toBeNull(); expect(s.bailiffPhone).toBeNull();
+  expect(directionsUrl('TE5 7AA')).toBe('https://www.google.com/maps/dir/?api=1&destination=TE5%207AA'); expect(directionsUrl(null)).toBeNull();
+});

@@ -28,3 +28,8 @@ test('ics description shows times as HH:MM', () => {
   expect(t).toContain('Arrive from 07:00\\, leave by 11:00');
   expect(t).not.toContain('leave by 11\\n');
 });
+
+test('.ics LOCATION is name + venue postcode only, with a directions line; contact is labelled neutrally', () => {
+  const t = bookingIcs({ ...base, address: null, phone: '01632 960001' }).replace(/\r\n /g, '');
+  expect(t).toContain('LOCATION:Test Lake\\, Kent\\, TE5 7AA\r\n'); expect(t).toContain('destination=TE5%207AA'); expect(t).not.toMatch(/Bailiff/); expect(t).toContain('Contact: 01632 960001');
+});

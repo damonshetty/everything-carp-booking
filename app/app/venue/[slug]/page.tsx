@@ -1,4 +1,5 @@
 'use client';
+import { VenueContact } from '@/lib/Contact';
 import { useEffect, useState } from 'react'; import Link from 'next/link'; import { useParams } from 'next/navigation'; import { sb, gbp } from '@/lib/sb';
 const K: Record<string, string> = { night: 'Per night (per angler)', day: 'Day ticket', junior: 'Junior per night', guest: 'Non-fishing guest per night' };
 export default function Venue() {
@@ -22,6 +23,6 @@ export default function Venue() {
     <div className="card" id="rules"><b>Rules</b><div className="muted">{v.data?.rules || 'Not published'}</div></div>
     <div className="card"><b>Facilities</b><br />{(v.data?.facilities || []).map((f: string) => <span key={f} className="tag">{f}</span>)}</div>
     {v.bookable ? <Link className="btn" data-testid="book-now" href={`/venue/${slug}/book`}>Book now (no booking fee)</Link>
-      : <a className="btn sec" data-testid="call-to-book" href={'tel:' + (v.phone_display || '').replace(/\s/g, '')}>Call to book: {v.phone_display} (fake test number)</a>}
+      : <div className="card" data-testid="call-to-book"><b>Book by phone or email</b><div><VenueContact v={v} prefix="Call to book:" testId="call-to-book-phone" /></div></div>}
   </main></>;
 }

@@ -1,9 +1,9 @@
 'use client';
-import { useEffect, useState } from 'react'; import Link from 'next/link'; import { sb, gbp, addDays } from '@/lib/sb'; import { useDirectory } from '@/lib/useDirectory'; import { hitPrice, priceLabel, type Where } from '@shared';
+import { useEffect, useState } from 'react'; import Link from 'next/link'; import { sb, gbp, addDays } from '@/lib/sb'; import { useDirectory } from '@/lib/useDirectory'; import { VenueContact } from '@/lib/Contact'; import { hitPrice, priceLabel, type Where } from '@shared';
 export default function Find() {
   const [vs, setVs] = useState<any[]>([]); const [prices, setPrices] = useState<any[]>([]); const [q, setQ] = useState(''); const [mode, setMode] = useState('all');
   const [arrive, setArrive] = useState(''); const [nights, setNights] = useState(2); const [party, setParty] = useState(1); const [free, setFree] = useState<Record<number, number> | null>(null);
-  useEffect(() => { sb().from('venues').select('id,slug,name,town,county,bookable,booking_mode,phone_display,data').eq('is_test', true).order('name').then(r => setVs(r.data || [])); sb().from('prices').select('venue_id,kind,amount_pence').then(r => setPrices(r.data || [])); }, []);
+  useEffect(() => { sb().from('venues').select('id,slug,name,town,county,bookable,booking_mode,phone_display,contact_phone_is_business,data').eq('is_test', true).order('name').then(r => setVs(r.data || [])); sb().from('prices').select('venue_id,kind,amount_pence').then(r => setPrices(r.data || [])); }, []);
   async function search() { if (!arrive) return setFree(null); const { data } = await sb().rpc('search_free', { p_arrive: arrive, p_depart: addDays(arrive, nights), p_party: party }); setFree(Object.fromEntries((data || []).map((d: any) => [d.venue_id, d.free_swims]))); }
   const [night, setNight] = useState<any>(null); const [online, setOnline] = useState(false); const [near, setNear] = useState<Where | null>(null); const [loc, setLoc] = useState(''); const [bookable, setBookable] = useState(false);
   const dir = useDirectory(q, { mode: mode as any, night, bookOnline: online }, near);
@@ -25,7 +25,7 @@ export default function Find() {
     {list.map(v => { const pn = (k: string) => { const r = prices.filter(p => p.venue_id === v.id && p.kind === k && p.amount_pence != null).map(p => p.amount_pence); return r.length ? Math.min(...r) / 100 : null; }; return <div key={v.id} className="card" data-testid={'venue-' + v.slug}><Link href={'/venue/' + v.slug} style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}><b>{v.name}</b><div className="muted">{v.town}, {v.county}</div><div data-testid="card-price">{priceLabel(pn('day'), pn('night'))}</div>
         <span className="tag">{v.booking_mode === 'members_only' ? 'Members only' : 'Day ticket'}</span>{v.bookable ? <span className="tag on" data-testid="label-bookable">Bookable</span> : <span className="tag" data-testid="label-phone">Book by phone/email</span>}
         {free && <span className="tag on">{free[v.id]} swim{free[v.id] > 1 ? 's' : ''} free</span>}</Link>
-        {!v.bookable && (v.phone_display ? <a className="btn sec" data-testid="contact-link" href={'tel:' + String(v.phone_display).replace(/\s/g, '')}>Call {v.phone_display}</a> : <span className="muted" data-testid="contact-none">No phone or email listed yet</span>)}</div>; })}
+        {!v.bookable && <VenueContact v={v} />}</div>; })}
     {!bookable && <><h3 style={{ margin: '14px 0 2px' }}>Venue directory</h3>
     {dir.dym && <div className="muted" data-testid="did-you-mean">Showing results for “{dir.dym.replace(/\b\w/g, c => c.toUpperCase())}”</div>}
     <div className="muted" data-testid="dir-count">{dir.busy && dir.ms == null ? 'Searching…' : `${dir.total.toLocaleString('en-GB')} venue${dir.total !== 1 ? 's' : ''}${dir.where ? ` near ${dir.where.label}` : ''}${dir.ms != null && process.env.NODE_ENV !== 'production' ? ` · ${dir.ms} ms` : ''}`}</div>

@@ -1,4 +1,5 @@
-import { test } from '@playwright/test'; import * as XLSX from 'xlsx'; import fs from 'fs'; import { userPage, login, rndDate, expect } from './helpers';
+import { test } from '@playwright/test'; import * as XLSX from 'xlsx'; import fs from 'fs'; import { userPage, login, rndDate, expect, fileDate, cleanAfter } from './helpers';
+cleanAfter(test, 'import');
 const uk = (iso: string) => iso.split('-').reverse().join('/');
 const plus = (iso: string, n: number) => new Date(Date.parse(iso) + n * 864e5).toISOString().slice(0, 10);
 function csv(name: string, rows: string[][]) { const p = `/tmp/${name}`; fs.writeFileSync(p, rows.map(r => r.map(c => /[,"]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c).join(',')).join('\n')); return p; }
@@ -12,7 +13,7 @@ test('template downloads and has the expected columns', async ({ page }) => {
 });
 
 test('clean import from XLSX (UK dates, guessed headers), then live Booked for anglers, then undo frees it live', async ({ browser }) => {
-  const d = rndDate(2029); const B = await userPage(browser, 'b'); await B.goto(`/venue/example-lakes-test/book?arrive=${d}&nights=2`); await expect(B.getByTestId('live')).toContainText('Live');
+  const d = fileDate('import'); const B = await userPage(browser, 'b'); await B.goto(`/venue/example-lakes-test/book?arrive=${d}&nights=2`); await expect(B.getByTestId('live')).toContainText('Live');
   for (const s of ['1', '2', '3']) await expect(B.getByTestId(`state-Swim-${s}-TEST-`)).toHaveText('✓ Available');
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([HDR,
     ['Swim 1', uk(d), uk(plus(d, 2)), '', 'Test Import One', '2', '£40', 'Phone', '07700 900001', 'fake'],
@@ -30,7 +31,7 @@ test('clean import from XLSX (UK dates, guessed headers), then live Booked for a
 });
 
 test('clashes, unknown swims and bad dates are rejected; only valid rows import', async ({ browser }) => {
-  const d = rndDate(2029); const S = await userPage(browser, 'staff');
+  const d = fileDate('import', 1); const S = await userPage(browser, 'staff');
   await upload(S, csv('seed.csv', [HDR, ['Swim 1', uk(d), uk(plus(d, 3)), '', 'Test Seed', '1', '10', 'phone', '', '']]));
   await S.getByTestId('import-go').click(); await expect(S.getByTestId('done')).toContainText('Imported 1 booking');
   const p = csv('clash.csv', [HDR,

@@ -1,4 +1,5 @@
-import { test, expect } from '@playwright/test'; import fs from 'node:fs'; import path from 'node:path'; import { userPage, rndDate } from './helpers';
+import { test, expect } from '@playwright/test'; import fs from 'node:fs'; import path from 'node:path'; import { userPage, rndDate, fileDate, cleanAfter } from './helpers';
+cleanAfter(test, 'onb');
 const SHOT = (n: string) => path.join(__dirname, '..', 'shots', 'onb-' + n + '.png');
 // S5: every onboarding step also shot at 1366px desktop width (onb-desk-*.png), then back to the 390px phone view
 // B1: plus a real-viewport 390x844 shot scrolled to the bottom (onb-vp-*.png, not full-page), asserting the last button in main clears the fixed menu.
@@ -46,7 +47,7 @@ test('admin prefill draft → owner onboarding wizard with save-and-finish-later
   await o.getByTestId('onb-finish-online').click(); await expect(o.getByTestId('onb-msg')).toContainText('payouts switched on');
   await o.getByTestId('onb-finish-diary').click(); await expect(o.getByTestId('onb-finished')).toContainText('free diary mode'); await dual(o, '7-finished');
   // diary: phone booking, then an overlapping cash booking is refused by the same DB rule
-  await o.goto('/dashboard'); await expect(o.getByTestId('diary-mode')).toBeVisible(); const d1 = rndDate(2028); const d2 = new Date(Date.parse(d1) + 2 * 864e5).toISOString().slice(0, 10); const d3 = new Date(Date.parse(d1) + 864e5).toISOString().slice(0, 10);
+  await o.goto('/dashboard'); await expect(o.getByTestId('diary-mode')).toBeVisible(); const d1 = fileDate('onb', Math.floor(Math.random() * 9)); const d2 = new Date(Date.parse(d1) + 2 * 864e5).toISOString().slice(0, 10); const d3 = new Date(Date.parse(d1) + 864e5).toISOString().slice(0, 10);
   await o.getByTestId('diary-from').fill(d1); await o.getByTestId('diary-to').fill(d2); await o.getByTestId('diary-name').fill('Test Caller'); await o.getByTestId('diary-paid').fill('20');
   await o.getByTestId('diary-add').click(); await expect(o.getByTestId('diary-msg')).toContainText('Added EC-'); await expect(o.getByTestId('dash-bookings')).toContainText('Test Caller (phone)');
   await o.getByTestId('diary-from').fill(d3); await o.getByTestId('diary-to').fill(d2); await o.getByTestId('diary-name').fill('Second Caller'); await o.getByTestId('diary-source').selectOption('cash');

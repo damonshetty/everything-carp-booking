@@ -1,5 +1,7 @@
 // 1 Nov improvement cycle: Add to Calendar (.ics) and the waitlist, on the Expo web build (:8081). Shots: ../mobile/shots/cyc-*.png
 import { test, expect, Browser } from '@playwright/test'; import { readFileSync } from 'fs';
+import { fileDate, cleanAfter } from './helpers';
+cleanAfter(test, 'cyc');
 const B = 'http://localhost:8081', S = '../mobile/shots/fix-';
 test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, acceptDownloads: true });
 async function as(browser: Browser, who: 'a' | 'b') { const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, acceptDownloads: true }); const p = await ctx.newPage(); p.setDefaultTimeout(20000);
@@ -8,7 +10,7 @@ test('ticket Add to calendar, then waitlist: B waits, A cancels, B taps first an
   test.setTimeout(150000);
   const a = await as(browser, 'a'); await a.goto(B + '/'); await a.locator('[data-testid^="venue-"]', { hasText: 'Book online' }).first().click();
   await a.getByTestId('book-now').click(); await a.getByTestId('live').waitFor({ timeout: 15000 });
-  const arrive = new Date(Date.now() + (1100 + Math.floor(Math.random() * 300)) * 864e5).toISOString().slice(0, 10);
+  const arrive = fileDate('cyc', Math.floor(Math.random() * 9));
   const bookUrl = a.url().split('?')[0] + `?arrive=${arrive}&nights=2`; await a.goto(bookUrl); await a.getByTestId('live').waitFor({ timeout: 15000 });
   await expect(a.getByTestId("checking-availability")).toHaveCount(0, { timeout: 15000 }); // read the tile only after the first availability load
   const swim = a.locator('[data-testid^="swim-"][data-state="free"]').first(); const tid = (await swim.getAttribute('data-testid'))!.slice(5);

@@ -27,12 +27,16 @@ begin
   res := res || 'errors=' || (select count(*) from ops_alerts where level = 'error') || ' ';
   res := res || 'last_ok_not_moved=' || (select bool_and(last_ok_at < now() - interval '1 day') from private.retention_runs) || ' ';
   drop trigger t_boom on bookings; drop trigger t_boom2 on message_outbox;
-  -- S1 timeout/cancel (SQLSTATE 57014) is caught and named
+  -- S1 (027): a cancel/timeout (57014) in step 1 is re-raised: the run stops and step 2 never runs (sequence bumps are not rolled back)
+  create temp sequence s2_ran;
   create function pg_temp.cancel() returns trigger language plpgsql as $f$ begin raise exception 'canceling statement due to statement timeout' using errcode = '57014'; end $f$;
-  create trigger t_cancel before delete on message_outbox for each row execute function pg_temp.cancel();
-  r := private.run_retention(); res := res || 'timeout_caught=' || exists (select 1 from ops_alerts where message = 'Other retention timed out or was cancelled' and detail->>'sqlstate' = '57014') || ' ';
-  res := res || 'bookings_ok_after=' || (select last_ok_at > now() - interval '1 minute' from private.retention_runs where job = 'bookings') || ' ';
-  drop trigger t_cancel on message_outbox;
+  create function pg_temp.mark() returns trigger language plpgsql as $f$ begin perform nextval('s2_ran'); return old; end $f$;
+  create trigger t_cancel before update on bookings for each row execute function pg_temp.cancel();
+  create trigger t_mark before delete on message_outbox for each row execute function pg_temp.mark();
+  begin r := private.run_retention(); res := res || 'FAIL_not_reraised ';
+  exception when query_canceled then res := res || 'cancel_reraised '; end;
+  res := res || 'step2_ran=' || ((select last_value from s2_ran) > 1 or (select is_called from s2_ran)) || ' ';
+  drop trigger t_cancel on bookings; drop trigger t_mark on message_outbox;
   r := private.run_retention();
   -- stale computed on read
   perform set_config('role','authenticated',true); execute as_user using ADM;
@@ -43,6 +47,9 @@ begin
   perform set_config('role','postgres',true); update private.retention_runs set last_ok_at = null where job = 'other';
   perform set_config('role','authenticated',true); execute as_user using ADM;
   res := res || 'never=' || (select stale from retention_status() where job = 'other') || ' ';
+  perform set_config('role','postgres',true); delete from private.retention_runs where job = 'other';
+  perform set_config('role','authenticated',true); execute as_user using ADM;
+  res := res || 'missing_record_stale=' || (select stale from retention_status() where job = 'other') || ' ';
   execute as_user using A; begin perform * from retention_status(); res := res || 'FAIL_angler '; exception when insufficient_privilege then res := res || 'angler_refused '; end;
   raise exception 'RESULT: %', res;
 end $t$;

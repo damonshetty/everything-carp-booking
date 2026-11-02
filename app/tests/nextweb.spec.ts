@@ -1,5 +1,6 @@
 // Next as the public web site (test copy): redirects from old Expo web addresses, waitlist journey on Next, 44px targets + contrast on new pages.
-import { test, expect } from '@playwright/test'; import path from 'node:path'; import { userPage, rndDate } from './helpers';
+import { test, expect } from '@playwright/test'; import path from 'node:path'; import { userPage, rndDate, fileDate, cleanAfter } from './helpers';
+cleanAfter(test, 'nextweb');
 const SHOT = (n: string) => path.join(__dirname, '..', 'shots', 'onb-' + n + '.png');
 
 test('old Expo web addresses redirect permanently to Next pages', async ({ request }) => {
@@ -8,7 +9,7 @@ test('old Expo web addresses redirect permanently to Next pages', async ({ reque
 });
 
 test('waitlist on Next: B joins a swim A is holding, sees queue position, leaves', async ({ browser }) => {
-  const d = rndDate(2028); const a = await userPage(browser, 'a'); await a.goto(`/venue/example-lakes-test/book?arrive=${d}&nights=1`);
+  const d = fileDate('nextweb', Math.floor(Math.random() * 9)); const a = await userPage(browser, 'a'); await a.goto(`/venue/example-lakes-test/book?arrive=${d}&nights=1`);
   const free = a.locator('button.swim:not([disabled])').first(); const name = (await free.getAttribute('data-testid'))!.slice(5); await free.click(); await a.getByTestId('hold').click(); await a.waitForURL('**/hold/**');
   const b = await userPage(browser, 'b'); await b.goto(`/venue/example-lakes-test/book?arrive=${d}&nights=1`); await expect(b.getByTestId('state-' + name)).toContainText('Held');
   await b.getByTestId('waitlist-join-' + name).click(); await expect(b.getByTestId('waitlist-msg')).toContainText("You're on the waitlist");

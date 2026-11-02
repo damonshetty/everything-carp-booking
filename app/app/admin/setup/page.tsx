@@ -5,11 +5,13 @@ export default function AdminSetup() {
   const u = useUser(); const [admin, setAdmin] = useState<boolean | null>(null); const [venues, setVenues] = useState<any[]>([]); const [vid, setVid] = useState('900010');
   const [lakes, setLakes] = useState('Big Pit: Peg 1, Peg 2, Peg 3'); const [night, setNight] = useState('25'); const [day, setDay] = useState('10'); const [dep, setDep] = useState('25'); const [msg, setMsg] = useState(''); const [drafts, setDrafts] = useState<any[]>([]);
   const [src, setSrc] = useState('https://example.com/test-venue'); const [checked, setChecked] = useState(new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' }));
-  const [claims, setClaims] = useState<any[]>([]); const [log, setLog] = useState<any[]>([]); const [codes, setCodes] = useState<any[]>([]); const [alerts, setAlerts] = useState<any[]>([]); const [runs, setRuns] = useState<any[] | null>(null);
+  const [claims, setClaims] = useState<any[]>([]); const [log, setLog] = useState<any[]>([]); const [codes, setCodes] = useState<any[]>([]); const [alerts, setAlerts] = useState<any[]>([]); const [runs, setRuns] = useState<any[] | null>(null); const [runsErr, setRunsErr] = useState(false);
   const load = async () => { setDrafts((await sb().from('venue_drafts').select('id,venue_id,status,created_at,source_url,checked_at,venues(name)').order('created_at', { ascending: false }).limit(10)).data || []);
     setClaims((await sb().from('venue_claims').select('id,venue_id,user_id,created_at,codes_sent,venues(name)').eq('status', 'pending').order('created_at')).data || []);
     setLog((await sb().from('venue_claim_log').select('id,venue_id,actor,action,at').order('at', { ascending: false }).limit(15)).data || []);
-    setRuns((await sb().rpc('retention_status')).data || []);
+    const rs = await sb().rpc('retention_status').then(x => x, e => ({ data: null, error: e }));
+    if (rs.error || !Array.isArray(rs.data)) { setRunsErr(true); setRuns(null); }
+    else { setRunsErr(false); const got: any[] = rs.data; setRuns(['bookings', 'other'].map(job => got.find(r => r.job === job) || { job, last_ok_at: null, last_error_at: null, last_error: null, stale: true })); }
     setAlerts((await sb().from('ops_alerts').select('id,at,level,source,message,detail').order('at', { ascending: false }).limit(20)).data || []);
     setCodes((await sb().from('claim_code_outbox').select('id,venue_id,to_contact,body,created_at').order('created_at', { ascending: false }).limit(5)).data || []); };
   const when = (t: string) => new Date(t).toLocaleString('en-GB', { timeZone: 'Europe/London', dateStyle: 'medium', timeStyle: 'short' });
@@ -36,6 +38,7 @@ export default function AdminSetup() {
     <div className="card" data-testid="admin-claim-log"><b>Claim log</b>{log.map(l => <div key={l.id} className="muted" data-testid="admin-log-row">{when(l.at)} · venue {l.venue_id} · {l.action} · by {l.actor ? String(l.actor).slice(0, 8) : 'system'}</div>)}</div>
     <div className="card"><b>Recent drafts</b>{drafts.map(d => <div key={d.id} className="muted" data-testid="admin-draft-row">{d.venues?.name}: {d.status}{d.source_url ? ' · source ' + d.source_url + ' checked ' + new Date(d.checked_at + 'T12:00:00Z').toLocaleDateString('en-GB') : ''} · {new Date(d.created_at).toLocaleString('en-GB', { timeZone: 'Europe/London', dateStyle: 'medium', timeStyle: 'short' })}</div>)}</div>
   <div className="card" data-testid="ops-alerts"><b>System alerts (internal, never sent)</b><div className="muted">Nightly retention problems show here, e.g. a bad setting or a failed run.</div>
+      {runsErr && <div data-testid="retention-status-error" className="err">Couldn't load retention status</div>}
       {runs && runs.map(j => <div key={j.job} data-testid={'retention-run-' + j.job} className={j.stale ? 'err' : 'muted'}>{j.stale ? `Retention job "${j.job}" has not finished successfully in the last 36 hours` : `Retention job "${j.job}" OK`} · last success: {j.last_ok_at ? when(j.last_ok_at) : 'never'}{j.last_error_at ? ` · last error ${when(j.last_error_at)}: ${j.last_error}` : ''}</div>)}
       {alerts.length === 0 ? <div data-testid="ops-alerts-none">No alerts.</div> : alerts.map(a => <div key={a.id} data-testid="ops-alert" className={a.level === 'error' ? 'err' : 'muted'}>{when(a.at)} · {a.level} · {a.source}: {a.message}{a.detail?.key ? ` (${a.detail.key} = "${a.detail.value ?? 'missing'}")` : ''}{a.detail?.error ? ` (${a.detail.error})` : ''}</div>)}</div>
     </main></>;

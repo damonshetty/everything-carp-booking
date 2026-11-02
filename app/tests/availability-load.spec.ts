@@ -1,9 +1,12 @@
 // S1 + S2 (review 72cfe73): loading state is announced politely, "Swims loaded" is announced, and a failed or >10 s
 // first availability read shows "Couldn't check which swims are free" with a 44px Retry that recovers. Expo :8081 and Next :3100.
 import { test, expect, Page } from '@playwright/test';
+import { fileDate, cleanAfter } from './helpers';
+cleanAfter(test, 'availability-load');
 const N = 'http://localhost:3100', E = 'http://localhost:8081', SLUG = 'example-lakes-test';
 const AV = '**/rest/v1/swim_availability*';
-const url = { next: `${N}/venue/${SLUG}/book`, expo: `${E}/book/${SLUG}` };
+const AD = fileDate('availability-load', Math.floor(Math.random() * 9)); // this file's own date band
+const url = { next: `${N}/venue/${SLUG}/book?arrive=${AD}&nights=1`, expo: `${E}/book/${SLUG}?arrive=${AD}&nights=1` };
 // Expo tiles carry data-state; Next swim buttons are disabled unless free
 const free = (p: Page) => p.url().startsWith(E) ? p.locator('[data-testid^="swim-"][data-state="free"]') : p.locator('button.swim[data-testid^="swim-"]:not([disabled])');
 async function retryRecovers(p: Page) {

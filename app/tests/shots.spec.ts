@@ -1,6 +1,7 @@
-import { test } from '@playwright/test'; import { login, rndDate } from './helpers';
+import { test } from '@playwright/test'; import { login, rndDate, fileDate, cleanAfter } from './helpers';
+cleanAfter(test, 'shots');
 test('phone screenshots 390px', async ({ page }) => {
-  const s = (n: string) => page.screenshot({ path: `shots/${n}.png`, fullPage: true }); const d = rndDate(2035);
+  const s = (n: string) => page.screenshot({ path: `shots/${n}.png`, fullPage: true }); const d = fileDate('shots');
   await page.goto('/login'); await s('01-login'); await login(page, 'a');
   await page.goto('/'); await page.getByTestId('venue-example-lakes-test').waitFor(); await s('02-find'); await page.goto('/venue/example-lakes-test'); await page.getByTestId('book-now').waitFor(); await s('03-venue');
   await page.goto('/venue/test-reed-lakes'); await page.getByTestId('call-to-book').waitFor(); await s('04-call-to-book');

@@ -1,8 +1,9 @@
 // Damon 1 Nov: optional, UNTICKED marketing opt-in at booking (Next :3100 + Expo :8081), withdraw in Account, tokenised unsubscribe page. Nothing is sent.
-import { test, expect, Page } from '@playwright/test'; import { login } from './helpers';
+import { test, expect, Page } from '@playwright/test'; import { login, fileDate, cleanAfter } from './helpers';
+cleanAfter(test, 'consent');
 const N = 'http://localhost:3100', E = 'http://localhost:8081';
 const mob = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
-const future = () => new Date(Date.now() + (1500 + Math.floor(Math.random() * 400)) * 864e5).toISOString().slice(0, 10);
+const future = () => fileDate('consent', Math.floor(Math.random() * 9));
 async function nextAccountOff(p: Page) { await p.goto(N + '/account'); const c = p.getByTestId('account-marketing-checkbox'); await expect(c).toBeEnabled({ timeout: 15000 }); if (await c.isChecked()) { await c.uncheck(); await expect(c).toBeEnabled(); } await expect(c).not.toBeChecked(); }
 
 test('Next: checkbox off by default, ticking stores consent, Account untick withdraws', async ({ browser }) => {
@@ -90,4 +91,17 @@ test('Admin S1: a retention job with no success in 36h shows as an error; a fres
   await login(page, 'admin'); await page.goto(N + '/admin/setup');
   await expect(page.getByTestId('retention-run-other')).toContainText('has not finished successfully in the last 36 hours', { timeout: 15000 }); await expect(page.getByTestId('retention-run-other')).toHaveClass(/err/);
   await expect(page.getByTestId('retention-run-bookings')).toContainText('OK'); await page.getByTestId('ops-alerts').scrollIntoViewIfNeeded(); await page.screenshot({ path: 'shots/consent-08-admin-stale.png' });
+});
+
+test('admin: retention status fetch failure shows red error; missing job counts as stale', async ({ page }) => {
+  let fail = true;
+  await page.route('**/rest/v1/rpc/retention_status', r => fail ? r.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"boom"}' })
+    : r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([{ job: 'bookings', last_ok_at: new Date().toISOString(), last_error_at: null, last_error: null, stale: false }]) }));
+  await login(page, 'admin'); await page.goto(N + '/admin/setup');
+  await expect(page.getByTestId('retention-status-error')).toHaveText("Couldn't load retention status", { timeout: 15000 });
+  await expect(page.getByTestId('retention-status-error')).toHaveClass(/err/);
+  fail = false; await page.reload();
+  await expect(page.getByTestId('retention-run-other')).toContainText('has not finished successfully', { timeout: 15000 });
+  await expect(page.getByTestId('retention-run-other')).toContainText('never'); await expect(page.getByTestId('retention-run-other')).toHaveClass(/err/);
+  await expect(page.getByTestId('retention-status-error')).toHaveCount(0);
 });

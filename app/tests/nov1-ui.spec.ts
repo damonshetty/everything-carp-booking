@@ -1,5 +1,7 @@
 // 1 Nov reviewer leftovers on the Expo web build (:8081). Writes ../mobile/shots/nov1-*.png
 import { test, expect } from '@playwright/test';
+import { fileDate, cleanAfter } from './helpers';
+cleanAfter(test, 'nov1-ui');
 const B = 'http://localhost:8081', S = '../mobile/shots/nov1-';
 test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
 test('Find: no timing readout, 3 quick chips + Filters sheet, month calendar', async ({ page }) => {
@@ -20,6 +22,8 @@ test('swim sheet hides example data; hold timer explains 0; cancel behind menu w
   await page.goto(B + '/login'); await page.getByTestId('login-a').click(); await page.waitForTimeout(3000);
   await page.goto(B + '/'); const card = page.locator('[data-testid^="venue-"]', { hasText: 'Book online' }).first(); await card.click();
   await expect(page.locator('body')).not.toContainText('placeholder'); await page.getByTestId('book-now').click(); await page.getByTestId('live').waitFor({ timeout: 15000 });
+  // own date band (not today's nights, which other tests and earlier runs fill up)
+  await page.goto(page.url().split('?')[0] + `?arrive=${fileDate('nov1-ui', Math.floor(Math.random() * 9))}&nights=1`); await page.getByTestId('live').waitFor({ timeout: 15000 }); await expect(page.getByTestId('checking-availability')).toHaveCount(0, { timeout: 15000 });
   await page.locator('[data-testid^="info-"]').first().click(); await page.getByTestId('no-details').waitFor(); await expect(page.getByTestId('sheet-depth')).toHaveCount(0);
   await page.screenshot({ path: S + 'swim-sheet-hidden.png' }); await page.getByTestId('show-example').click(); await expect(page.getByTestId('example-flag')).toBeVisible(); await page.getByTestId('sheet-close').click();
   await page.locator('[data-testid^="swim-"][data-state="free"]').first().click(); await page.getByTestId('sheet-hold').click(); await page.getByTestId('countdown').waitFor({ timeout: 15000 });

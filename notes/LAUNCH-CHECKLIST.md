@@ -60,3 +60,16 @@ Legal points are Damon's decisions; these notes are not legal advice.
 ## Known flaky tests (noted 2026-11-02, TEST build)
 - Full Playwright suite under load (3fd906d run): booking.spec "full flow … self-cancel", builder.spec "one test booking writes exactly one confirmation + one reminder", onb.spec "angler messages land in the test outbox" timed out / saw stale state. Re-running the 3 files alone: 13/13 pass. Likely outbox/confirm timing under parallel load; fix (longer polls or serial band) before launch.
 - Next full run (this cycle): import.spec "clean import from XLSX" timed out waiting for "Imported 3 bookings" once; passes alone (4/4). Same load-timing family.
+
+## Pending Damon: Contacts rules + counts (TEST DB, as of 2026-11-02)
+Rules in force (test project only):
+- Phones: shown only when published on the official listing/page and the water is not a club/members-only/group water. Commercial fisheries ON; council and Canal & River Trust landlines from their official page ON; their mobiles (possibly volunteers) OFF; clubs and unclear OFF. Venues can switch their own number on/off in Setup ("Show this as our public booking number", default off for new unverified numbers).
+- Address: lake's own postcode; street line only where it matches the fishery's official-site address in the directory data (not house-number style); club waters postcode only.
+- Owner: business/club/trading name only; anything that may be a private person goes to the protected table.
+Counts:
+- Phones backfilled from the directory export: 393 -> ON 287 (275 commercial + 12 council/CRT landlines), OFF 106.
+- Addresses: 196 restored; 300 protected (163 club waters postcode-only, 137 unclear).
+- Owners protected: 17.
+- notes/contact-review-for-damon.csv: 151 rows = 137 unclear addresses + 17 owners - 3 venues with both in one row (The Old Quarry Betchworth #199, Thorney Weir #209, Llandyfan Camping & Fishing #1405). Nothing dropped. 3 owner rows (Fernhill Fishery #268, Green/Blue Lagoon Arlesey #579/#580) are club waters whose street is postcode-only by rule.
+Decisions for Damon: confirm the 151 CSV rows; confirm council/CRT mobiles stay hidden; legal/fee wording still TBC.
+- Run after ca9ade9 follow-up: desktop-frame.spec "desktop frame flow" and import.spec "clashes, unknown swims…" timed out under full load; both files pass alone (5/5).

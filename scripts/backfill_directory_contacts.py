@@ -14,7 +14,9 @@ for (vid, slug, name, pc, bm, bt, club, st, st2, own, hasph) in rows:
   com = x is not None and not club and bt in ('walk_up', 'prebook') and x['source_type'] == 'official_fishery' and x['booking_type'] in ('walk_up', 'prebook')
   p = (x or {}).get('phone', '').strip()
   if p and not hasph:
-    on = com and bool(okph.match(p)); c['phones_on' if on else 'phones_off'] += 1
+    # council / Canal & River Trust permit or business lines from their official page: landlines ON; mobiles (possibly volunteers) stay OFF
+    cc = x is not None and not club and bt in ('walk_up', 'prebook') and x['source_type'] in ('official_council', 'official_crt') and not re.sub(r'\D', '', p).startswith(('07', '447'))
+    on = (com or cc) and bool(okph.match(p)); c['phones_on' if on else 'phones_off'] += 1
     out.append(f"update venues set phone_display = {q(p)}, phone_source = 'official_listing' where id = {vid};")
     if not on: out.append(f"update venues set contact_phone_is_business = false where id = {vid};")
   if st or st2:

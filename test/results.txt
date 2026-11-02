@@ -203,3 +203,9 @@ Phones backfilled 393: ON 275 (official_fishery source, walk_up/prebook, not clu
 Addresses (496 protected before): restored 196 (commercial, street equals directory official-site record, not house-number style; address_kind=official_fishery_site); kept protected 300 (163 club waters postcode-only, 137 unclear). No official sites fetched.
 CSV notes/contact-review-for-damon.csv: 151 rows (unclear addresses + owner names).
 Tests: review_038 pass; contacts + contacts-lock 5/5; jest 37/37; full Playwright 77 passed, 1 failed (import.spec timing) -> passes alone 4/4. Flaky notes in notes/LAUNCH-CHECKLIST.md (3 from last run + this one).
+
+== 2026-11-02 cycle: reconcile CSV + council/CRT numbers (TEST only) ==
+CSV 151 = 137 unclear addresses + 17 owners - 3 merged rows (#199 The Old Quarry Betchworth, #209 Thorney Weir, #1405 Llandyfan Camping & Fishing have both). Nothing dropped. #268/#579/#580 owner rows relabelled: their street is club-water postcode-only, not under review.
+Council/CRT official-page landlines ON: 12 (ids 53,54,174,175,176,221,472,473,492,551,581,783); 5 mobiles stay OFF. Totals: ON 287, OFF 106 of 393.
+LAUNCH-CHECKLIST: added 'Pending Damon: Contacts rules + counts'.
+Tests: contacts + contacts-lock 5/5; jest 37/37; full Playwright 76 passed, 2 failed under load (desktop-frame, import clashes) -> both pass alone 5/5.

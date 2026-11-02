@@ -26,8 +26,8 @@ test('admin prefill draft → owner onboarding wizard with save-and-finish-later
   const o = await userPage(browser, 'owner'); await o.goto('/onboarding');
   const MS = (n: string) => path.join(__dirname, '..', '..', 'mobile', 'shots', 'vg-' + n + '.png'); const both = async (n: string) => { await dual(o, n); await o.screenshot({ path: MS(n), fullPage: true }); };
   await expect(o.getByTestId('onb-progress-label')).toContainText('Step 1 of 6'); await expect(o.getByTestId('onb-progress')).toHaveAttribute('aria-valuenow', '0');
-  await expect(o.getByTestId('onb-who')).toContainText('Everything Carp is a UK carp fishing site'); await expect(o.getByTestId('onb-who')).toContainText('[DAMON: fee wording] Free for venues during the pilot. No fees for anglers.');
-  await expect(o.getByTestId('onb-next-steps')).toContainText('We aim to approve within [DAMON: 1 working day]'); await both('1-claim');
+  await expect(o.getByTestId('onb-who')).toContainText('Everything Carp is a UK carp fishing site'); await expect(o.getByTestId('onb-who')).toContainText('[FEE WORDING TBC] Free for venues during the pilot. No fees for anglers.');
+  await expect(o.getByTestId('onb-next-steps')).toContainText('We aim to approve within [APPROVAL TIME TBC]'); await both('1-claim');
   await o.getByTestId('onb-claim').click(); await expect(o.getByTestId('onb-claim-pending')).toContainText('Claim pending');
   // pending: nothing public changes, no owner rights yet
   const pub = await (await fetch(env.SUPABASE_URL + '/rest/v1/venues?id=eq.900010&select=claimed_by', { headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY } })).json(); expect(pub[0]?.claimed_by ?? null).toBeNull();
@@ -49,7 +49,7 @@ test('admin prefill draft → owner onboarding wizard with save-and-finish-later
   await expect(o.getByTestId('onb-lake-0')).toHaveValue('Big Pit'); await expect(o.getByTestId('onb-swims-0')).toHaveValue('Peg 1, Peg 2, Peg 3'); await expect(o.getByTestId('onb-lake-1')).toHaveValue('Lily Pond');
   await o.getByTestId('onb-next').click(); await expect(o.getByTestId('onb-price-night')).toHaveValue('25'); await expect(o.getByTestId('onb-price-day')).toHaveValue('10'); await expect(o.getByTestId('onb-deposit')).toHaveValue('25');
   await expect(o.getByTestId('onb-price-preview')).toHaveText('£25.00 a night · deposit example: 25% of £50.00 (2 nights) = £12.50 taken now');
-  await expect(o.getByTestId('onb-fee')).toHaveText('[DAMON: fee wording] Free for venues during the pilot. No fees for anglers.'); await expect(o.locator('main')).not.toContainText(/\bever\b/i); await both('4-prices');
+  await expect(o.getByTestId('onb-fee')).toHaveText('[FEE WORDING TBC] Free for venues during the pilot. No fees for anglers.'); await expect(o.locator('main')).not.toContainText(/\bever\b/i); await both('4-prices');
   await expect(o.getByTestId('onb-progress')).toHaveAttribute('aria-valuenow', '60');
   // save and finish later, then come back: resumes at the first unfinished step (policy). Venue mode hides angler tabs, short title.
   await o.getByTestId('onb-later').click(); await o.waitForURL('**/dashboard'); await expect(o.getByTestId('continue-setup')).toBeVisible();
@@ -63,8 +63,10 @@ test('admin prefill draft → owner onboarding wizard with save-and-finish-later
   await o.getByTestId('onb-next').click(); await expect(o.getByTestId('onb-progress')).toHaveAttribute('aria-valuenow', '80'); await expect(o.getByTestId('onb-progress-label')).toContainText('Step 6 of 6');
   // finish: what-happens-next checklist, placeholders, call link and price list (nothing sent)
   for (const k of ['claim', 'lakes', 'prices', 'policy']) await expect(o.getByTestId('onb-check-' + k)).toContainText('✓');
-  await expect(o.getByTestId('onb-call')).toContainText('Book a 10-minute call'); await expect(o.getByTestId('onb-call')).toContainText('[DAMON: booking link]'); await expect(o.getByTestId('onb-signoff')).toContainText('[DAMON: names], Everything Carp');
-  await o.getByTestId('onb-pl-paste').fill('TEST 24h £30, 48h £55'); await o.getByTestId('onb-pl-send').click(); await expect(o.getByTestId('onb-pl-msg')).toContainText('Nothing has been published');
+  await expect(o.getByTestId('onb-call')).toContainText('Book a 10-minute call'); await expect(o.getByTestId('onb-call')).toContainText('[CALL LINK TBC]'); await expect(o.getByTestId('onb-signoff')).toContainText('[NAMES TBC], Everything Carp');
+  await expect(o.getByTestId('onb-pl-thanks')).toHaveCount(0); await o.getByTestId('onb-pl-send').click(); await expect(o.getByTestId('onb-pl-msg')).toHaveText('Paste your prices or choose a file first.'); await expect(o.getByTestId('onb-pl-thanks')).toHaveCount(0);
+  { const lb = await o.locator('label[for="onb-pl-paste"]').boundingBox(); const ta = await o.getByTestId('onb-pl-paste').boundingBox(); const card = await o.getByTestId('onb-price-list').boundingBox(); expect(lb!.y + lb!.height).toBeLessThanOrEqual(ta!.y + 1); expect(ta!.width).toBeGreaterThan(card!.width - 40); } await o.getByTestId('onb-price-list').scrollIntoViewIfNeeded(); await o.getByTestId('onb-price-list').screenshot({ path: MS('7a-price-list-box') });
+  await o.getByTestId('onb-pl-paste').fill('TEST 24h £30, 48h £55'); await o.getByTestId('onb-pl-send').click(); await expect(o.getByTestId('onb-pl-thanks')).toContainText('Nothing has been published'); await expect(o.getByTestId('onb-pl-paste')).toHaveCount(0); await expect(o.getByTestId('onb-pl-send')).toHaveCount(0);
   await expect(o.getByTestId('onb-finish-diary')).toHaveClass(/^btn$/); await both('7-finish-checklist');
   await expect(o.getByTestId('onb-finish-online')).toHaveCount(0); await expect(o.getByTestId('onb-online-later')).toBeVisible();
   await o.getByTestId('onb-finish-diary').click(); await expect(o.getByTestId('onb-finished')).toContainText('free diary mode'); await dual(o, '7-finished');

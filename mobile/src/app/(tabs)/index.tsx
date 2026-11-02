@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'; import { FlatList, Linking, Modal, Pressable, Text, View } from 'react-native'; import { router } from 'expo-router';
-import { addDays, gbp, todayISO, hitPrice, type Hit, type SearchFilters, type Where } from '@shared'; import { Card, Carp, Chip, Err, Field, Muted, Tag, Btn, s } from '@/src/components/ui'; import { DateStrip, Stepper } from '@/src/components/DateStrip';
+import { addDays, gbp, todayISO, hitPrice, priceLabel, type Hit, type SearchFilters, type Where } from '@shared'; import { Card, Carp, Chip, Err, Field, Muted, Tag, Btn, s } from '@/src/components/ui'; import { DateStrip, Stepper } from '@/src/components/DateStrip';
 import { useCached } from '@/src/lib/useCached'; import { fetchVenues, nightPrice } from '@/src/lib/venues'; import { ago, getCache } from '@/src/lib/cache'; import { sb, withTimeout } from '@/src/lib/sb';
 import { useDirectory, locateMe } from '@/src/lib/directory'; import { tap } from '@/src/lib/haptics';
 export default function Find() {
@@ -19,15 +19,17 @@ export default function Find() {
     <View style={[s.row, { marginTop: 8 }]} testID="quick-chips"><Chip testID="near-me" title={near ? '✓ Near me' : 'Near me'} on={!!near} onPress={nearMe} label={near ? "✓ Near me, sorted by distance" : "Near me, sort by distance"} />
       <Chip testID="night-yes" title="Night fishing" on={night === 'yes'} onPress={() => setNight(night === 'yes' ? null : 'yes')} />
       <Chip testID="filter-bookable" title={bk ? `✓ Bookable (${nBk})` : `Bookable (${nBk})`} on={bk} onPress={() => setBk(!bk)} label={`Only venues you can book here, ${nBk}`} />
-      <Chip testID="book-online" title="Own booking website" on={online} onPress={() => setOnline(!online)} />
+      <Chip testID="book-online" title="Books on own site" on={online} onPress={() => setOnline(!online)} />
       <Chip testID="filters" title={nF ? `Filters (${nF})` : 'Filters'} on={nF > 0} onPress={() => setFOpen(true)} label="More filters" /></View>
     <Modal visible={fOpen} transparent animationType="slide" onRequestClose={() => setFOpen(false)}><Pressable accessibilityLabel="Close filters" onPress={() => setFOpen(false)} style={{ flex: 1, backgroundColor: '#0008' }} />
       <View testID="filters-sheet" accessibilityViewIsModal style={{ backgroundColor: '#fff', padding: 16, borderTopLeftRadius: 20, borderTopRightRadius: 20, borderTopWidth: 4, borderColor: '#f2b632' }}>
         <Text style={[s.t, { fontWeight: '800', fontSize: 18 }]}>Filters</Text>
-        <Text style={[s.t, { fontWeight: '700', marginTop: 10 }]}>Type of water</Text>
-        <View style={s.row}>{([['all', 'Any'], ['day_ticket', 'Day ticket'], ['members_only', 'Members only']] as const).map(([k, l]) => <Chip key={k} testID={'mode-' + k} title={l} on={mode === k} onPress={() => setMode(k)} />)}</View>
-        <Text style={[s.t, { fontWeight: '700', marginTop: 10 }]}>Night fishing</Text>
-        <View style={s.row}>{([[null, 'Any'], ['yes', 'Allowed'], ['no', 'Day only'], ['unknown', 'Not stated yet']] as const).map(([k, l]) => <Chip key={String(k)} testID={'night-' + (k || 'any') + '-sheet'} title={l} on={night === k} onPress={() => setNight(k)} />)}</View>
+        <Text style={[s.t, { fontSize: 11, letterSpacing: 0.5, color: '#556', marginTop: 10 }]}>TICKET</Text>
+        <View style={s.row}>{([['day_ticket', 'Day ticket'], ['members_only', 'Members only']] as const).map(([k, l]) => <Chip key={k} testID={'mode-' + k} title={l} on={mode === k} onPress={() => setMode(mode === k ? 'all' : k)} />)}</View>
+        <Text style={[s.t, { fontSize: 11, letterSpacing: 0.5, color: '#556', marginTop: 10 }]}>NIGHTS</Text>
+        <View style={s.row}>{([[null, 'Any'], ['yes', 'Night fishing'], ['no', 'Day only'], ['unknown', 'Unknown']] as const).map(([k, l]) => <Chip key={String(k)} testID={'night-' + (k || 'any') + '-sheet'} title={l} on={night === k} onPress={() => setNight(k)} />)}</View>
+        <Text style={[s.t, { fontSize: 11, letterSpacing: 0.5, color: '#556', marginTop: 10 }]}>BOOKING</Text>
+        <View style={s.row}><Chip testID="filter-bookable-sheet" title="Bookable" on={bk} onPress={() => setBk(!bk)} /><Chip testID="book-online-sheet" title="Books on own site" on={online} onPress={() => setOnline(!online)} /></View>
         <Btn testID="filters-done" title={dir.busy ? 'Show results' : `Show ${dir.total.toLocaleString('en-GB')} venue${dir.total !== 1 ? 's' : ''}`} onPress={() => setFOpen(false)} />
         {nF > 0 || night ? <Btn testID="filters-clear" kind="secondary" title="Clear filters" onPress={() => { setMode('all'); setNight(null); }} /> : null}</View></Modal>
     {locMsg ? <Muted>{locMsg}</Muted> : null}
@@ -39,10 +41,10 @@ export default function Find() {
     {bk && tests.length === 0 && <Muted testID="count">0 bookable TEST venues</Muted>}
     {tests.length > 0 && <><Muted testID="count">{tests.length} {bk ? 'bookable ' : ''}TEST venue{tests.length !== 1 ? 's' : ''} (fake data){__DEV__ && firstPaint != null ? ` · shown in ${firstPaint} ms` : ''}</Muted>
       {tests.map(v => <View key={v.slug}><Pressable testID={'venue-' + v.slug} accessibilityRole="button" onPress={() => router.push(`/venue/${v.slug}${free ? `?arrive=${arrive}&nights=${nights}` : ''}`)}>
-        <Card style={{ marginTop: 4, borderColor: '#b26b00', borderWidth: 1 }}><Text style={[s.t, { fontWeight: '800' }]}>{v.name}</Text><Muted>{v.town}, {v.county}</Muted><Text style={s.t}>Night {gbp(nightPrice(data!.prices, v.id))}</Text>
+        <Card style={{ marginTop: 4, borderColor: '#b26b00', borderWidth: 1 }}><Text style={[s.t, { fontWeight: '800' }]}>{v.name}</Text><Muted>{v.town}, {v.county}</Muted><Text style={s.t} testID="card-price">{(() => { const pp = (k: string) => { const r = data!.prices.filter((p: any) => p.venue_id === v.id && p.kind === k && p.swim_id == null && p.amount_pence != null).map((p: any) => p.amount_pence); return r.length ? Math.min(...r) / 100 : null; }; return priceLabel(pp('day'), pp('night')); })()}</Text>
           <View style={s.row}><Tag title="TEST" /><Tag title={v.booking_mode === 'members_only' ? 'Members only' : 'Day ticket'} /><Tag testID={v.bookable ? 'label-bookable' : 'label-phone'} title={v.bookable ? 'Bookable' : 'Book by phone/email'} tone={v.bookable ? 'free' : 'plain'} />{free && <Tag tone="free" title={`${free[v.id]} swim${free[v.id] > 1 ? 's' : ''} free`} />}</View></Card></Pressable>
         {!v.bookable ? (v.phone_display ? <Btn testID="contact-link" kind="secondary" title={`Call ${v.phone_display}`} onPress={() => Linking.openURL('tel:' + String(v.phone_display).replace(/\s/g, ''))} /> : <Muted testID="contact-none">No phone or email listed yet</Muted>) : null}</View>)}</>}
-    {bk ? <Muted testID="bk-note">Directory venues aren't bookable here yet. Turn off "Bookable" to see them with their booking or contact link.</Muted> : <View style={{ marginTop: 10 }}><Text style={[s.t, { fontWeight: '800' }]}>Venue directory</Text>
+    {bk ? <View testID="bk-note"><Pressable testID="more-phone" accessibilityRole="link" onPress={() => setBk(false)} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={[s.t, { color: '#1f5135', textDecorationLine: 'underline', fontWeight: '700' }]}>Plus {(dir.total + vs.filter(v => !v.bookable).length).toLocaleString('en-GB')} more venues that book by phone or email</Text></Pressable></View> : <View style={{ marginTop: 10 }}><Text style={[s.t, { fontWeight: '800' }]}>Venue directory</Text>
       {dir.dym ? <Muted testID="did-you-mean">Showing results for “{dir.dym.replace(/\b\w/g, c => c.toUpperCase())}”</Muted> : null}
       <Muted testID="dir-count">{dir.busy && dir.ms == null ? 'Searching…' : `${dir.total.toLocaleString('en-GB')} venue${dir.total !== 1 ? 's' : ''}${dir.where ? ` near ${dir.where.label}` : ''}${__DEV__ && dir.ms != null ? ` · ${dir.ms} ms` : ''}`}</Muted>
       {dir.err ? <Err text={dir.err} onRetry={dir.retry} testID="dir-error" /> : null}

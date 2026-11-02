@@ -11,7 +11,7 @@ type Lake = { name: string; swims: string };
 export default function Onboarding() {
   const u = useUser(); const [v, setV] = useState<any>(null); const [step, setStep] = useState<string>('claim'); const [msg, setMsg] = useState(''); const [draft, setDraft] = useState<any>(null); const [claim, setClaim] = useState<any>(null); const [code, setCode] = useState(''); const [codeMsg, setCodeMsg] = useState('');
   const [lakes, setLakes] = useState<Lake[]>([{ name: '', swims: '' }]); const [pr, setPr] = useState({ night: '', day: '', guest: '', junior: '', deposit: '30' }); const [pol, setPol] = useState({ days: '', after: '' }); const [preset, setPreset] = useState(''); const [changing, setChanging] = useState(false); const [skipped, setSkipped] = useState(false);
-  const [pl, setPl] = useState(''); const [plMsg, setPlMsg] = useState('');
+  const [pl, setPl] = useState(''); const [plMsg, setPlMsg] = useState(''); const [plSent, setPlSent] = useState(false); const [plBusy, setPlBusy] = useState(false);
   async function load(go = false) {
     const { data } = await sb().from('venues').select('id,slug,name,town,is_test,bookable,diary_mode,onboarding,claimed_by,deposit_percent,cancel_free_days,cancel_after').eq('id', 900010).single(); setV(data);
     const done: string[] = data?.onboarding?.done || [];
@@ -46,14 +46,17 @@ export default function Onboarding() {
     if (file) { if (file.size > 2_000_000) { setPlMsg('That file is too big (2 MB max). Paste the prices instead.'); return; }
       const b64 = await new Promise<string>(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1] || ''); fr.readAsDataURL(file); }); row = { ...row, file_name: file.name, file_type: file.type, file_b64: b64 }; }
     if (!row.pasted && !row.file_b64) { setPlMsg('Paste your prices or choose a file first.'); return; }
-    const { error } = await sb().from('venue_price_lists').insert(row); setPlMsg(error ? "Couldn't save that. Try again." : 'Thanks. We\'ve got your price list and will use it to set things up for you. Nothing has been published.'); if (!error) setPl(''); }
+    setPlBusy(true); const { error } = await sb().from('venue_price_lists').insert(row); setPlBusy(false);
+    if (error) { setPlMsg("Couldn't send that. Please try again."); return; } setPl(''); setPlSent(true); }
   const idx = STEPS.findIndex(([k]) => k === step); const next = STEPS[idx + 1]?.[0];
   if (u === null) return <><header className="h">List your venue</header><main><Link className="btn" href="/login?next=/onboarding">Sign in to start</Link></main></>;
   if (!v) return <main>Loading…</main>;
   const call = <div className="muted" data-testid="onb-call"><a href="#book-a-call" aria-disabled="true" onClick={e => e.preventDefault()}>{VENUE_COPY.callLabel}</a> <span className="tag">{VENUE_COPY.callLink}</span></div>;
   const priceList = <div className="card" data-testid="onb-price-list"><b>Send us your price list</b><div className="muted">Paste it, or upload a photo or file. We'll set your lakes and prices up for you to check. Nothing is published or sent anywhere.</div>
-    <label>Paste prices<textarea data-testid="onb-pl-paste" rows={3} value={pl} onChange={e => setPl(e.target.value)} placeholder="e.g. 24 hours £30, 48 hours £55, day ticket £10" /></label>
-    <div className="row"><button className="btn sec" data-testid="onb-pl-send" onClick={() => sendPriceList()}>Send pasted prices</button><label className="btn sec" style={{ cursor: 'pointer' }}>Upload a file<input type="file" data-testid="onb-pl-file" accept="image/*,.pdf,.txt,.csv,.xlsx,.xls,.doc,.docx" style={{ display: 'none' }} onChange={e => e.target.files?.[0] && sendPriceList(e.target.files[0])} /></label></div>
+    {plSent ? <div className="ok" role="status" data-testid="onb-pl-thanks">Thanks. We've got your price list and will use it to set things up for you. Nothing has been published.</div>
+    : <><label htmlFor="onb-pl-paste" style={{ display: 'block', fontWeight: 600, marginTop: 8 }}>Paste your prices</label>
+    <textarea id="onb-pl-paste" data-testid="onb-pl-paste" rows={4} style={{ display: 'block', width: '100%', boxSizing: 'border-box' }} value={pl} disabled={plBusy} onChange={e => setPl(e.target.value)} placeholder="e.g. 24 hours £30, 48 hours £55, day ticket £10" />
+    <div className="row"><button className="btn sec" data-testid="onb-pl-send" disabled={plBusy} onClick={() => sendPriceList()}>Send pasted prices</button><label className="btn sec" style={{ cursor: 'pointer' }}>Upload a file<input type="file" data-testid="onb-pl-file" disabled={plBusy} accept="image/*,.pdf,.txt,.csv,.xlsx,.xls,.doc,.docx" style={{ display: 'none' }} onChange={e => e.target.files?.[0] && sendPriceList(e.target.files[0])} /></label></div></>}
     {plMsg && <div className="muted" role="status" data-testid="onb-pl-msg">{plMsg}</div>}</div>;
   return <><header className="h">Set up {shortName(v.name)}</header><main>
     <div className="card"><div data-testid="onb-progress-label" style={{ fontWeight: 700 }}>Step {idx + 1} of {STEPS.length}: {STEPS[idx][1]}{v.onboarding?.saved_at ? <span className="muted"> · progress saved</span> : ''}</div>

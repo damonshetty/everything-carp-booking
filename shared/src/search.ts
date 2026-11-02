@@ -26,7 +26,10 @@ export async function searchVenues(rpc: Rpc, q: string, f: SearchFilters, opts: 
   const hits = (data || []) as Hit[];
   return { hits, total: hits[0]?.total ?? 0, where, didYouMean: hits[0]?.matched?.startsWith('did you mean: ') ? hits[0].matched.slice(14) : null, ms: Date.now() - t0 };
 }
-export const hitPrice = (h: Hit) => h.day_price != null ? `Day £${h.day_price}` : h.night_price != null ? `24h £${h.night_price}` : 'Price not published';
+// Never ambiguous: each price says what it buys. Both shown when both are listed.
+export const priceLabel = (day?: number | null, night?: number | null) => day != null && night != null ? `Day ticket £${day} · Night (24 hours) £${night}`
+  : day != null ? `Day ticket £${day}` : night != null ? `From £${night} per night (24 hours)` : 'Price not published';
+export const hitPrice = (h: Hit) => priceLabel(h.day_price, h.night_price);
 export const hitAction = (h: Hit): 'online' | 'call' => (h.online_url ? 'online' : 'call');
 // Grid clustering for map pins (works for any zoom: cell in degrees).
 export type Pin = { id: number | string; lat: number; lng: number; [k: string]: any };

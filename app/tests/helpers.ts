@@ -7,7 +7,7 @@ export { expect };
 
 // Each spec file gets its own non-overlapping 9-year date band (from 2040), so files never compete for the same nights.
 // Inside a band, `sub` (0-8) gives a test its own year. Bookings/holds made in a band are cleaned up after the file runs.
-const BANDS = ['booking', 'consent', 'cyc', 'import-shots', 'import', 'nextweb', 'onb', 'shots', 'waitlist-swim-id', 'nov1-ui', 'availability-load', 'builder'] as const;
+const BANDS = ['booking', 'consent', 'cyc', 'import-shots', 'import', 'nextweb', 'onb', 'shots', 'waitlist-swim-id', 'nov1-ui', 'availability-load', 'builder', 'r3'] as const;
 export type Band = typeof BANDS[number];
 const bandYear = (file: Band) => 2040 + BANDS.indexOf(file) * 9;
 export const fileDate = (file: Band, sub = 0) => rndDate(bandYear(file) + (sub % 9));

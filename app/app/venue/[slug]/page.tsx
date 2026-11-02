@@ -19,7 +19,7 @@ export default function Venue() {
   return <><header className="h">{v.name}</header><main>
     <div className="card"><b>Prices</b><table><tbody>{p.map(x => <tr key={x.id}><td>{K[x.kind]}</td><td>{gbp(x.amount_pence)}</td></tr>)}{!p.length && <tr><td>Price not published</td></tr>}</tbody></table>
       <div className="muted">Booking fee £0. Free cancellation up to {v.cancel_free_days} days before arrival, then {v.cancel_after === 'deposit_kept' ? 'deposit kept' : v.cancel_after.replace('_', ' ')}.</div></div>
-    <div className="card"><b>Rules</b><div className="muted">{v.data?.rules || 'Not published'}</div></div>
+    <div className="card" id="rules"><b>Rules</b><div className="muted">{v.data?.rules || 'Not published'}</div></div>
     <div className="card"><b>Facilities</b><br />{(v.data?.facilities || []).map((f: string) => <span key={f} className="tag">{f}</span>)}</div>
     {v.bookable ? <Link className="btn" data-testid="book-now" href={`/venue/${slug}/book`}>Book now (no booking fee)</Link>
       : <a className="btn sec" data-testid="call-to-book" href={'tel:' + (v.phone_display || '').replace(/\s/g, '')}>Call to book: {v.phone_display} (fake test number)</a>}

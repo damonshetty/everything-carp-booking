@@ -157,3 +157,10 @@ S1 migration 030: test_confirm_booking (confirms without payment) and test_reset
 N1: rewrote the 029 date-floor comment. N2: seed_test_project.sql refuses, changing nothing, unless all five @example.com test accounts exist with their fixed ids. N3: the prod-exclusion note is kept and extended in 030.
 review_030_test: confirm_refused cleanup_refused reset_refused env_refused seed_refused.
 Full: jest 34/34, tsc OK, expo/next OK, Playwright 66/66.
+
+== 2026-11-02 ~05:35 GMT, review 085296f (TEST only, nothing sent)
+S1 migration 031: claim_test_venue, admin_save_draft, onb_stripe_stub and onb_finish's online path call require_test_mode. Diary-mode finish, staff_check_in/mark_paid/undo and the payout fixture rows are unchanged; they're in the launch checklist (keep TEST venues id>=900000 out of prod).
+N1: the keep-out-of-production list is extended in 031. N2: the seed refuses unless environment is missing or 'test'. 031 removes 029's 'production' placeholder row (missing already means not test), so a fresh test project can still be seeded.
+review_031_test: claim_refused draft_refused stub_refused finish_online_refused diary_finish_not_test_gated seed_env_refused.
+notes/LAUNCH-CHECKLIST.md collects every before-launch item and Damon decision from all review notes.
+Full: jest 34/34, tsc OK, expo/next OK, Playwright 65/66. The one failure was import.spec ("Live" realtime badge not shown once); it was re-run 3x and passed 12/12.

@@ -1,0 +1,55 @@
+# Launch checklist (Everything Carp booking), collected 2 Nov 2026 ~05:30 GMT
+
+This list is collected from every review note in /workspace/review-booking-cycle/*/NOTES.md and our own open items.
+Everything built so far is a TEST copy only. Nothing here is done for production.
+Legal points are Damon's decisions; these notes are not legal advice.
+
+## A. Keep test-only things out of production (or disabled)
+- [ ] Don't apply the test seed (`test/seed_test_project.sql`) anywhere real. A fresh DB has test_mode off (029), and 029's guard plus `require_test_mode()` keep it off unless environment = 'test'.
+- [ ] Leave these out of the production build, or confirm they refuse (they all call require_test_mode, 029–031):
+  - test_confirm_booking (confirms WITHOUT payment);
+  - test_reset_onboarding;
+  - test_cleanup_range and the private.test_users allowlist;
+  - claim_test_venue, onb_stripe_stub, admin_save_draft (TEST-only path), and onb_finish's online path.
+- [ ] Exclude the TEST venues (id >= 900000 / venues.is_test) and their fixtures from production: the 'acct_TEST_FIXTURE_*' payout rows (020), test swims, prices and bookings.
+  - These real staff actions still have is_test-only behaviour and are NOT behind require_test_mode: staff_check_in / mark_paid / undo (007/008) and the venues_directory_not_bookable constraint.
+- [ ] Test-login route (/api/test-login): it must not exist in production (review b54987c M1: it only checks the Host header). It already returns 404 under NODE_ENV=production with the flag (a31b103). Confirm this on the real deploy.
+- [ ] Outbox can't send (CHECK sent_at IS NULL, no mail/SMS library). Choosing the real sending provider is Damon's decision, and so is when to switch it on.
+
+## B. Payments, refunds, venues
+- [ ] Real refunds: cancel_booking only writes the note "Full refund (test mode: no money moved)" and moves no money. Wire in real refunds (Stripe) and plain cancel wording before launch (085296f S2).
+- [ ] Real Stripe Connect onboarding (onb_stripe_stub is a stub with charges disabled).
+- [ ] **Damon:** how real venues become bookable at launch. This replaces the is_test checks in onb_finish, claim, drafts and the bookable guard.
+- [ ] **Damon:** the claim verification route for real venues. Claiming has no real verification yet (b54987c M2, a31b103).
+- [ ] **Damon:** confirm the waitlist decisions recorded in 016 (offer hold, venue override, reopen priority) and the 30-minute exclusive offer window (16847ea, a31b103, ba57aed/da86391).
+- [ ] **Damon:** the platform/product choice raised in review 16847ea item 5.
+
+## C. Privacy, consent, retention (UK GDPR / PECR), all Damon's decisions
+- [ ] D1: controller identity: partners' names, contact address, ICO registration (fee) number. The privacy notice must not go live without these (M3).
+- [ ] D2: retention periods. 12 months for personal details (and whether venue-entered details should be shorter). Financial records about 6 years (HMRC). Deleting financial records isn't built (notes/todo-financial-retention.md).
+- [ ] D3: whether opted-in anglers are exempt from the 12-month removal. It's off now (025), as the reviewer recommends.
+- [ ] D4: the venue data processing agreement (we're processor for diary entries and imports).
+- [ ] D5: SMS marketing. If yes: its own unticked box, version and phone field.
+- [ ] D6: the backup and log retention window to state in the privacy notice.
+- [ ] Supabase region: confirm it, then state it in the privacy notice (it's still a [DAMON – confirm] marker).
+- [ ] Account deletion: build it, or word the notice as "ask us to delete" (handled manually).
+- [ ] Diary-name retention: the purge helper exists but isn't scheduled (a31b103 S4).
+- [ ] Privacy notice items from 5f43ced M2/M3 and their status:
+  - user_id still links booking amounts to the account;
+  - backups;
+  - lawful basis for each purpose;
+  - ICO complaint right;
+  - your rights;
+  - who data is shared with (venues, Stripe, Supabase) and international transfers.
+  - notes/privacy-draft-marketing-retention.md is a DRAFT.
+- [ ] Earlier review SHOULDs, still to check before launch (5f43ced, 4e57f04):
+  - say the channel ("by email");
+  - rotate or expire the unsubscribe token;
+  - the data_owner NULL-default rule (S8);
+  - unsubscribe wording when the link is incomplete (N3);
+  - opt-in placed above Confirm (N2).
+
+## D. Operations
+- [ ] Nightly retention: a cancel or timeout stops the whole run, and its in-transaction alert is rolled back. The admin page's 36-hour "no successful run" check is the only signal (027). Decide whether that's enough, or add an external monitor.
+- [ ] lock_timeout is set for the whole run transaction (fine under cron). Note it applies to any later statements if the run is called by hand (f907ab2 N2).
+- [ ] Keep booking rules in one place, in the Postgres RPCs and @ec/shared (16847ea point 1).

@@ -24,7 +24,10 @@ test('admin prefill draft → owner onboarding wizard with save-and-finish-later
   const anon = await (await browser.newContext()).newPage(); expect((await anon.goto('/admin/setup'))?.status()).toBe(404);
 
   const o = await userPage(browser, 'owner'); await o.goto('/onboarding');
-  await expect(o.getByTestId('onb-progress')).toHaveAttribute('aria-valuenow', '0'); await dual(o, '1-claim');
+  const MS = (n: string) => path.join(__dirname, '..', '..', 'mobile', 'shots', 'vg-' + n + '.png'); const both = async (n: string) => { await dual(o, n); await o.screenshot({ path: MS(n), fullPage: true }); };
+  await expect(o.getByTestId('onb-progress-label')).toContainText('Step 1 of 6'); await expect(o.getByTestId('onb-progress')).toHaveAttribute('aria-valuenow', '0');
+  await expect(o.getByTestId('onb-who')).toContainText('Everything Carp is a UK carp fishing site'); await expect(o.getByTestId('onb-who')).toContainText('[DAMON: fee wording] Free for venues during the pilot. No fees for anglers.');
+  await expect(o.getByTestId('onb-next-steps')).toContainText('We aim to approve within [DAMON: 1 working day]'); await both('1-claim');
   await o.getByTestId('onb-claim').click(); await expect(o.getByTestId('onb-claim-pending')).toContainText('Claim pending');
   // pending: nothing public changes, no owner rights yet
   const pub = await (await fetch(env.SUPABASE_URL + '/rest/v1/venues?id=eq.900010&select=claimed_by', { headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY } })).json(); expect(pub[0]?.claimed_by ?? null).toBeNull();
@@ -32,26 +35,60 @@ test('admin prefill draft → owner onboarding wizard with save-and-finish-later
   await o.getByTestId('onb-claim-input').fill('000000'); await o.getByTestId('onb-claim-verify').click(); await expect(o.getByTestId('onb-msg')).toContainText('not right'); await dual(o, '1b-claim-pending');
   await ad.goto('/admin/setup'); await expect(ad.getByTestId('admin-claim-row')).toHaveCount(1); await expect(ad.getByTestId('admin-code-outbox')).toContainText('01632 960010');
   await ad.getByTestId('admin-claim-approve').click(); await expect(ad.getByTestId('admin-msg')).toContainText('Claim approved'); await expect(ad.getByTestId('admin-claim-log')).toContainText('approved'); await ad.screenshot({ path: SHOT('admin-claims'), fullPage: true });
-  await o.reload(); await expect(o.getByTestId('onb-step-stripe')).toBeVisible();
-  await expect(o.getByTestId('onb-step-stripe')).toContainText('TEST STUB'); await o.getByTestId('onb-stripe').click(); await expect(o.getByTestId('onb-stripe-done')).toBeVisible();
-  await dual(o, '2-stripe-stub'); await o.getByTestId('onb-next').click();
-  await expect(o.getByTestId('onb-draft')).toContainText('Big Pit: Peg 1, Peg 2, Peg 3'); await expect(o.getByTestId('onb-draft')).toContainText('Everything Carp prepared a draft'); await expect(o.getByTestId('onb-draft-source')).toHaveText(/^From your website, checked \d{1,2} [A-Z][a-z]+ \d{4}$/); await dual(o, '3-draft-review');
-  await o.getByTestId('onb-draft-accept').click(); await expect(o.getByTestId('onb-draft')).toHaveCount(0); await expect(o.getByTestId('onb-lake-0')).not.toHaveValue('');
-  await expect(o.getByTestId('onb-progress')).toHaveAttribute('aria-valuenow', '80');
-  // save and finish later, then come back: resumes at the first unfinished step (policy)
-  await o.getByTestId('onb-later').click(); await o.waitForURL('**/dashboard'); await expect(o.getByTestId('continue-setup')).toBeVisible(); await dual(o, '4-later-dashboard');
-  await o.getByTestId('continue-setup').click(); await expect(o.getByTestId('onb-step-policy')).toBeVisible();
-  await o.getByTestId('onb-back').click(); await expect(o.getByTestId('onb-price-night')).toHaveValue('25', { timeout: 15000 }); await o.getByTestId('onb-deposit').fill('30'); await expect(o.getByTestId('onb-price-preview')).toHaveText('£25.00 a night · deposit example: 30% of £50.00 (2 nights) = £15.00 taken now'); await dual(o, '5-prices');
-  await o.getByTestId('onb-next').click(); await o.getByTestId('onb-free-days').fill('5'); await o.getByTestId('onb-after').selectOption('no_refund'); await dual(o, '6-policy');
-  await o.getByTestId('onb-next').click(); await expect(o.getByTestId('onb-progress')).toHaveAttribute('aria-valuenow', '100');
-  await o.getByTestId('onb-finish-online').click(); await expect(o.getByTestId('onb-msg')).toContainText('payouts switched on');
+  // straight after the claim: our prepared draft, Accept is the main button, manual form behind "Change something"
+  await o.reload(); await expect(o.getByTestId('onb-claimed')).toBeVisible(); await expect(o.getByTestId('onb-draft')).toContainText('Big Pit: Peg 1, Peg 2, Peg 3');
+  await expect(o.getByTestId('onb-draft-source')).toHaveText(/^From your website, checked \d{1,2} [A-Z][a-z]+ \d{4}$/); await expect(o.getByTestId('onb-draft-prices')).toContainText('Deposit 25%');
+  await expect(o.getByTestId('onb-draft-accept')).toHaveClass(/^btn$/); await expect(o.getByTestId('onb-draft-change')).toHaveClass(/sec/); await expect(o.getByTestId('onb-lake-0')).toHaveCount(0); await both('2-draft-after-claim');
+  await o.getByTestId('onb-draft-accept').click();
+  // payments step: plain copy, no account ids, a real skip button
+  await expect(o.getByTestId('onb-step-stripe')).toBeVisible(); await expect(o.getByTestId('onb-progress-label')).toContainText('Step 2 of 6: Get paid online (optional)');
+  await expect(o.getByTestId('onb-stripe-copy')).toHaveText("Anglers' payments go straight into your own bank account via Stripe. We never hold your money.");
+  await expect(o.locator('main')).not.toContainText('acct_'); await expect(o.locator('main')).not.toContainText(/Express|payouts|STUB/); await both('3-get-paid');
+  await o.getByTestId('onb-stripe-skip').click(); await expect(o.getByTestId('onb-step-lakes')).toBeVisible();
+  // accepted draft values are in every field (deposit was falling back to 30% instead of 25%)
+  await expect(o.getByTestId('onb-lake-0')).toHaveValue('Big Pit'); await expect(o.getByTestId('onb-swims-0')).toHaveValue('Peg 1, Peg 2, Peg 3'); await expect(o.getByTestId('onb-lake-1')).toHaveValue('Lily Pond');
+  await o.getByTestId('onb-next').click(); await expect(o.getByTestId('onb-price-night')).toHaveValue('25'); await expect(o.getByTestId('onb-price-day')).toHaveValue('10'); await expect(o.getByTestId('onb-deposit')).toHaveValue('25');
+  await expect(o.getByTestId('onb-price-preview')).toHaveText('£25.00 a night · deposit example: 25% of £50.00 (2 nights) = £12.50 taken now');
+  await expect(o.getByTestId('onb-fee')).toHaveText('[DAMON: fee wording] Free for venues during the pilot. No fees for anglers.'); await expect(o.locator('main')).not.toContainText(/\bever\b/i); await both('4-prices');
+  await expect(o.getByTestId('onb-progress')).toHaveAttribute('aria-valuenow', '60');
+  // save and finish later, then come back: resumes at the first unfinished step (policy). Venue mode hides angler tabs, short title.
+  await o.getByTestId('onb-later').click(); await o.waitForURL('**/dashboard'); await expect(o.getByTestId('continue-setup')).toBeVisible();
+  await expect(o.getByTestId('tabs-venue')).toBeVisible(); await expect(o.locator('nav.tabs')).not.toContainText(/Find|Map|Bookings/); await expect(o.locator('header.h')).toHaveText('Kingfisher Pits'); await both('5-later-dashboard');
+  await o.getByTestId('continue-setup').click(); await expect(o.getByTestId('onb-step-policy')).toBeVisible(); await expect(o.locator('header.h')).toHaveText('Set up Kingfisher Pits');
+  // cancellation: nothing chosen by default, presets, plain-English preview
+  await expect(o.locator('[data-testid^="onb-preset-"]:checked')).toHaveCount(0); await expect(o.getByTestId('onb-policy-preview')).toContainText('Choose an option above');
+  await o.getByTestId('onb-next').click(); await expect(o.getByTestId('onb-msg')).toHaveText('Choose a cancellation policy first.'); await expect(o.getByTestId('onb-step-policy')).toBeVisible();
+  await o.getByTestId('onb-preset-free7').check(); await expect(o.getByTestId('onb-policy-preview')).toContainText('Anglers can cancel up to 7 days before arrival and get all their money back. After that, you keep the deposit (25% of the price) and they get the rest back.');
+  await both('6-policy');
+  await o.getByTestId('onb-next').click(); await expect(o.getByTestId('onb-progress')).toHaveAttribute('aria-valuenow', '80'); await expect(o.getByTestId('onb-progress-label')).toContainText('Step 6 of 6');
+  // finish: what-happens-next checklist, placeholders, call link and price list (nothing sent)
+  for (const k of ['claim', 'lakes', 'prices', 'policy']) await expect(o.getByTestId('onb-check-' + k)).toContainText('✓');
+  await expect(o.getByTestId('onb-call')).toContainText('Book a 10-minute call'); await expect(o.getByTestId('onb-call')).toContainText('[DAMON: booking link]'); await expect(o.getByTestId('onb-signoff')).toContainText('[DAMON: names], Everything Carp');
+  await o.getByTestId('onb-pl-paste').fill('TEST 24h £30, 48h £55'); await o.getByTestId('onb-pl-send').click(); await expect(o.getByTestId('onb-pl-msg')).toContainText('Nothing has been published');
+  await expect(o.getByTestId('onb-finish-diary')).toHaveClass(/^btn$/); await both('7-finish-checklist');
+  await expect(o.getByTestId('onb-finish-online')).toHaveCount(0); await expect(o.getByTestId('onb-online-later')).toBeVisible();
   await o.getByTestId('onb-finish-diary').click(); await expect(o.getByTestId('onb-finished')).toContainText('free diary mode'); await dual(o, '7-finished');
-  // diary: phone booking, then an overlapping cash booking is refused by the same DB rule
-  await o.goto('/dashboard'); await expect(o.getByTestId('diary-mode')).toBeVisible(); const d1 = fileDate('onb', Math.floor(Math.random() * 9)); const d2 = new Date(Date.parse(d1) + 2 * 864e5).toISOString().slice(0, 10); const d3 = new Date(Date.parse(d1) + 864e5).toISOString().slice(0, 10);
+  // admin: price list stored for us; tokenised preview link works signed out, is noindex
+  await ad.goto('/admin/setup'); await expect(ad.getByTestId('admin-price-list').first()).toContainText('TEST 24h £30, 48h £55');
+  await ad.getByTestId('admin-venue').selectOption('900010'); await ad.getByTestId('admin-preview-make').click(); const url = await ad.getByTestId('admin-preview-url').innerText(); expect(url).toMatch(/\/preview\/[0-9a-f]{36}$/);
+  const pv = await (await browser.newContext()).newPage(); const resp = await pv.goto(url); expect(resp?.headers()['x-robots-tag']).toContain('noindex');
+  await expect(pv.getByTestId('preview-page')).toContainText('Big Pit'); await expect(pv.getByTestId('preview-policy')).toContainText('7 days'); await expect(pv.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  await pv.screenshot({ path: SHOT('9-preview'), fullPage: true }); await pv.screenshot({ path: MS('9-preview'), fullPage: true });
+  await pv.goto(url.replace(/[0-9a-f]{6}$/, '000000')); await expect(pv.getByTestId('preview-invalid')).toBeVisible();
+  // diary on a phone: tap-a-day calendar per swim, Tonight / This weekend picks, a clash names the other booking (initials only)
+  await o.goto('/dashboard'); await expect(o.getByTestId('diary-mode')).toBeVisible();
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' }); const plus = (d: string, n: number) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+  await o.getByTestId('diary-tonight').click(); await expect(o.getByTestId('diary-from')).toHaveValue(today); await expect(o.getByTestId('diary-to')).toHaveValue(plus(today, 1));
+  await o.getByTestId('diary-weekend').click(); const wf = await o.getByTestId('diary-from').inputValue(); expect([5, 6]).toContain(new Date(wf + 'T12:00:00Z').getUTCDay());
+  await o.getByTestId('dday-' + plus(today, 2)).click(); await o.getByTestId('dday-' + plus(today, 4)).click();
+  await expect(o.getByTestId('diary-from')).toHaveValue(plus(today, 2)); await expect(o.getByTestId('diary-to')).toHaveValue(plus(today, 5)); await expect(o.getByTestId('dday-' + plus(today, 3))).toHaveAttribute('aria-pressed', 'true');
+  await o.getByTestId('diary-card').scrollIntoViewIfNeeded(); await o.screenshot({ path: SHOT('8a-diary-calendar') }); await o.screenshot({ path: MS('8a-diary-calendar') });
+  const d1 = fileDate('onb', Math.floor(Math.random() * 9)); const d2 = plus(d1, 2); const d3 = plus(d1, 1);
   await o.getByTestId('diary-from').fill(d1); await o.getByTestId('diary-to').fill(d2); await o.getByTestId('diary-name').fill('Test Caller'); await o.getByTestId('diary-paid').fill('20');
   await o.getByTestId('diary-add').click(); await expect(o.getByTestId('diary-msg')).toContainText('Added EC-'); await expect(o.getByTestId('dash-bookings')).toContainText('Test Caller (phone)');
   await o.getByTestId('diary-from').fill(d3); await o.getByTestId('diary-to').fill(d2); await o.getByTestId('diary-name').fill('Second Caller'); await o.getByTestId('diary-source').selectOption('cash');
-  await o.getByTestId('diary-add').click(); await expect(o.getByTestId('diary-msg')).toContainText('already booked'); await o.getByTestId('diary-card').scrollIntoViewIfNeeded(); await o.screenshot({ path: SHOT('8-diary-overlap') });
+  await o.getByTestId('diary-add').click(); await expect(o.getByTestId('diary-msg')).toHaveText(/^Can't add: that clashes with EC-\w+ \(T\.C\.\), /); await expect(o.getByTestId('diary-msg')).not.toContainText('Test Caller');
+  await o.getByTestId('diary-card').scrollIntoViewIfNeeded(); await o.screenshot({ path: SHOT('8-diary-overlap') }); await o.screenshot({ path: MS('8-diary-overlap') });
   // the confirm/date boxes stack on a 390px screen (no overflow)
   const w = await o.evaluate(() => document.documentElement.scrollWidth); expect(w).toBeLessThanOrEqual(390);
 });

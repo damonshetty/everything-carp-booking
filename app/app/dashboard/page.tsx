@@ -1,5 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react'; import Link from 'next/link'; import { sb, parseRange, fmt, addDays, overlaps, gbp } from '@/lib/sb'; import { useUser } from '@/lib/useUser'; import { useAvailability } from '@/lib/useAvailability';
+const initials = (n?: string | null) => (n || '').split(/\s+/).filter(Boolean).map(w => w[0].toUpperCase() + '.').join('');
+const todayLondon = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
 const hhmm = (t: string) => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' });
 export default function Dash() {
   const u = useUser(); const [v, setV] = useState<any>(null); const [swims, setSwims] = useState<any[]>([]); const [lakes, setLakes] = useState<any[]>([]); const [bk, setBk] = useState<any[]>([]); const [blocks, setBlocks] = useState<any[]>([]); const [offers, setOffers] = useState<any[]>([]); const [confirmOffer, setConfirmOffer] = useState(false);
@@ -20,8 +22,18 @@ export default function Dash() {
     if (!force && hitOffers().length) { setConfirmOffer(true); return; } setConfirmOffer(false);
     const { error } = await sb().from('holds').insert(ids.map(id => ({ swim_id: id, venue_id: v.id, nights: `[${from},${to})`, kind: 'venue_block' })));
     setMsg(error ? (error.code === '23P01' ? 'Can\'t block: those dates clash with a booking or hold.' : error.message) : 'Dates blocked.'); load(v.id); }
+  // clash message names the booking it hits (ref + initials only), or says it is a hold/block
+  const clashWith = (sw: string, a: string, d: string) => { const b = bk.find(x => x.status === 'confirmed' && x.swim_id === sw && overlaps(x.nights, a, d));
+    if (b) { const [x, y] = parseRange(b.nights); return `${b.ref}${b.customer_name ? ' (' + initials(b.customer_name) + ')' : ' (online booking)'}, ${fmt(x)}–${fmt(y)}`; }
+    const r = rows.find(x => x.swim_id === sw && overlaps(x.nights, a, d)); return r ? (r.state === 'blocked' ? 'a blocked date' : 'a hold that is being paid for now') : ''; };
+  const dSwim = () => dy.swim || swims[0]?.id || '';
+  const stateOn = (sw: string, d: string) => { const hit = rows.filter(a => a.swim_id === sw && overlaps(a.nights, d, addDays(d, 1))); return hit.find(a => a.state === 'booked') ? 'booked' : hit.find(a => a.state === 'blocked') ? 'blocked' : hit.length ? 'held' : ''; };
+  const pickDay = (d: string) => { if (dy.from && dy.to === addDays(dy.from, 1) && d >= dy.to) setDy({ ...dy, to: addDays(d, 1) }); else setDy({ ...dy, from: d, to: addDays(d, 1) }); };
+  const quick = (k: 'tonight' | 'weekend') => { const t = todayLondon(); const dow = new Date(t + 'T12:00:00Z').getUTCDay();
+    if (k === 'tonight') return setDy({ ...dy, from: t, to: addDays(t, 1) });
+    const f = dow === 6 ? t : dow === 0 ? addDays(t, 5) : addDays(t, 5 - dow); setDy({ ...dy, from: f, to: dow === 6 ? addDays(t, 1) : addDays(f, 2) }); };
   async function diary() { setDmsg(''); const { data, error } = await sb().rpc('diary_add_booking', { p_swim: dy.swim || swims[0]?.id, p_arrive: dy.from, p_depart: dy.to, p_name: dy.name, p_source: dy.source, p_paid_pence: Math.round((+dy.paid || 0) * 100) });
-    setDmsg(error ? error.message : data.ok ? `Added ${data.ref}.` : data.reason === 'overlap' ? 'Can\'t add: that swim is already booked, held or blocked on those dates.' : data.reason === 'dates' ? 'Check the dates (arrive today or later, leave after arriving).' : 'Add a name.'); if (data?.ok) { setDy({ ...dy, name: '', paid: '' }); load(v.id); } }
+    setDmsg(error ? error.message : data.ok ? `Added ${data.ref}.` : data.reason === 'overlap' ? (c => c ? `Can't add: that clashes with ${c}.` : 'Can\'t add: that swim is already booked, held or blocked on those dates.')(clashWith(dSwim(), dy.from, dy.to)) : data.reason === 'dates' ? 'Check the dates (arrive today or later, leave after arriving).' : 'Add a name.'); if (data?.ok) { setDy({ ...dy, name: '', paid: '' }); load(v.id); } }
   async function unblock(id: string) { await sb().from('holds').update({ status: 'released' }).eq('id', id); load(v.id); }
   if (u === null) return <><header className="h">Venue dashboard</header><main><Link className="btn" href="/login?next=/dashboard">Staff sign in</Link></main></>;
   if (v === false) return <><header className="h">Venue dashboard</header><main><div className="card">This account isn't venue staff. Sign in as staff-test@example.com.</div></main></>;
@@ -29,11 +41,16 @@ export default function Dash() {
   const first = month + '-01'; const days = new Date(+month.slice(0, 4), +month.slice(5, 7), 0).getDate(); const pad = (new Date(first + 'T12:00:00Z').getUTCDay() + 6) % 7;
   const dayState = (d: string) => { const hit = rows.filter(a => a.swim_id === calSwim && overlaps(a.nights, d, addDays(d, 1))); return hit.find(a => a.state === 'booked') ? 'booked' : hit.find(a => a.state === 'blocked') ? 'blocked' : hit.length ? 'held' : ''; };
   const conf = bk.filter(b => b.status === 'confirmed');
-  return <><header className="h">Venue dashboard: {v.name}</header><main>
+  return <><header className="h">{(v.name || '').replace(/\s*\(TEST[^)]*\)/, '')}</header><main>
     {!v.onboarding?.finished_at && v.is_test && v.claimed_by && <Link className="btn" data-testid="continue-setup" href="/onboarding">Continue setup</Link>}
     {v.diary_mode && <div className="tag on" data-testid="diary-mode">Free diary mode: no online payments</div>}
     <div className="card" data-testid="diary-card"><b>Add a phone or cash booking</b><div className="muted">For the diary. Uses the same rule as online bookings: no two bookings, holds or blocks on one swim at once.</div>
       <select data-testid="diary-swim" aria-label="Swim" value={dy.swim || swims[0]?.id || ''} onChange={e => setDy({ ...dy, swim: e.target.value })}>{swims.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
+      <div className="row"><button className="tag" style={{ border: 0, minHeight: 44 }} data-testid="diary-tonight" onClick={() => quick('tonight')}>Tonight</button><button className="tag" style={{ border: 0, minHeight: 44 }} data-testid="diary-weekend" onClick={() => quick('weekend')}>This weekend</button></div>
+      <div className="muted">Or tap a day to arrive, then tap a later day to stay longer.</div>
+      <div className="cal" data-testid="diary-cal">{(() => { const t = todayLondon(); const pad0 = (new Date(t + 'T12:00:00Z').getUTCDay() + 6) % 7; return <>{['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x, i) => <div key={'h' + i} style={{ background: 'none', fontWeight: 700 }}>{x}</div>)}{Array.from({ length: pad0 }, (_, i) => <div key={'p' + i} style={{ background: 'none' }} />)}
+        {Array.from({ length: 28 }, (_, i) => { const d = addDays(t, i); const st = stateOn(dSwim(), d); const sel = dy.from && d >= dy.from && d < dy.to;
+          return <button key={d} data-testid={'dday-' + d} data-state={st || 'free'} aria-pressed={!!sel} aria-label={`${fmt(d)}${st ? ', ' + st : ', free'}`} className={st} onClick={() => pickDay(d)} style={{ border: sel ? '3px solid #0d0d0d' : 0, minHeight: 44, font: 'inherit' }}>{+d.slice(8)}</button>; })}</>; })()}</div>
       <div className="row dates"><label>Arrive<input type="date" data-testid="diary-from" value={dy.from} onChange={e => setDy({ ...dy, from: e.target.value })} /></label><label>Leave<input type="date" data-testid="diary-to" value={dy.to} onChange={e => setDy({ ...dy, to: e.target.value })} /></label></div>
       {dy.from && dy.to && <div className="muted">{fmt(dy.from)} to {fmt(dy.to)}</div>}
       <label>Lead angler (adult) name<input data-testid="diary-name" value={dy.name} onChange={e => setDy({ ...dy, name: e.target.value })} /></label>

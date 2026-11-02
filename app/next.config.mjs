@@ -6,4 +6,5 @@ const redirects = async () => [
   { source: '/book/:slug', destination: '/venue/:slug/book', permanent: true },
   { source: '/booking/:id', destination: '/bookings/:id', permanent: true },
   { source: '/auth', destination: '/login', permanent: true }];
-export default { redirects, experimental: { externalDir: true }, env: { NEXT_PUBLIC_SUPABASE_URL: env.SUPABASE_URL, NEXT_PUBLIC_SUPABASE_KEY: env.SUPABASE_PUBLISHABLE_KEY, NEXT_PUBLIC_TEST_MODE: 'on' } };
+const headers = async () => [{ source: '/preview/:path*', headers: [{ key: 'x-robots-tag', value: 'noindex, nofollow' }, { key: 'referrer-policy', value: 'no-referrer' }] }];
+export default { redirects, headers, experimental: { externalDir: true }, env: { NEXT_PUBLIC_SUPABASE_URL: env.SUPABASE_URL, NEXT_PUBLIC_SUPABASE_KEY: env.SUPABASE_PUBLISHABLE_KEY, NEXT_PUBLIC_TEST_MODE: 'on' } };

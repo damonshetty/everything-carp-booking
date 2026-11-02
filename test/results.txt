@@ -151,3 +151,9 @@ S1: test_cleanup_range only works for accounts in private.test_users (the five t
 S2: the test runner checks each cleanup response and logs counts per account. A failure fails the global setup or the file's afterAll.
 Revokes and grants are in 029. review_029_test: guard_env_refused guard_on_refused off_refused allowlisted_ok old_range_refused not_allowlisted_refused.
 Full: jest 34/34, tsc OK, expo/next OK, Playwright 66/66.
+
+== 2026-11-02 ~05:10 GMT, review 9370533 (TEST only, nothing sent)
+S1 migration 030: test_confirm_booking (confirms without payment) and test_reset_onboarding now call private.require_test_mode(), which needs test_mode on AND environment 'test'. cancel_booking is a real function and is unchanged.
+N1: rewrote the 029 date-floor comment. N2: seed_test_project.sql refuses, changing nothing, unless all five @example.com test accounts exist with their fixed ids. N3: the prod-exclusion note is kept and extended in 030.
+review_030_test: confirm_refused cleanup_refused reset_refused env_refused seed_refused.
+Full: jest 34/34, tsc OK, expo/next OK, Playwright 66/66.

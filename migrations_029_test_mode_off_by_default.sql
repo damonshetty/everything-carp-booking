@@ -30,7 +30,8 @@ end $$;
 create table if not exists private.test_users (user_id uuid primary key, label text not null);
 
 -- Clean-up: only for allowlisted test accounts, only their own rows. Date floor: allowlisted test accounts may clear
--- any date (Playwright's global setup clears the next 60 days); nobody else can call it at all, so a floor adds nothing.
+-- dates from 30 days ago onwards (Playwright's global setup clears the next 60 days). Everyone else is refused before
+-- dates are looked at, so a later date floor would not narrow who can use it; the 30-day floor and ~10-year cap limit the range.
 create or replace function public.test_cleanup_range(p_from date, p_to date) returns jsonb language plpgsql security definer set search_path = 'public' as $$
 declare nb int; nh int; nw int;
 begin

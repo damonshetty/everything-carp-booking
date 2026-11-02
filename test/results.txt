@@ -117,3 +117,8 @@ RESET
 - Expo map pegs ignore taps while checking (sheet stays closed; control: opens after load). After Retry focus moves to the Checking status (Next status div / Expo checking view).
 - Next pegs say "checking availability"; Next status div stays sr-only during the error; Expo error is role=alert only (no extra assertive region).
 - run-all.sh: jest 29/29, tsc app+mobile OK, Expo + Next builds OK, Playwright 56/56.
+
+## 2026-11-01 marketing opt-in + 12-month retention (migration 023, TEST project)
+- consent_023_test.sql (rolled back): default_rows=0 optin=true stored=true/mk-v1/web/true direct_update_refused bad_version_refused B_sees_rows=0 venue_sees_rows=0 venue_sees_log=0 withdrawn=true unsub=true unsub_bad_token=false after_unsub=false/unsubscribe_link log_rows=4 owner_manual=venue owner_online=everything_carp audience=1 audience_has_A=true manual_in_audience=false run1_mine=2 B_name=NULL B_party=Removed B_amount_kept=3000 M_name=NULL M_phone=NULL M_notes=NULL A_kept=Opted In Angler recent_kept=Recent Angler run2_changed=0 cron=true
+- consent.spec (Next + Expo + unsubscribe page): 4/4, repeat-each 2 = 8/8.
+- run-all.sh: jest 33/33, tsc app+mobile OK, Expo + Next builds OK, Playwright 59/60; the 1 fail was booking.spec "full flow" timing out on a random 2027 date where Swim 2 was already booked (old flake, same as shots.spec fixed earlier); rerun 3/3 pass.

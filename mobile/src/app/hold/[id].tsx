@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'; import { ScrollView, Text, View, Pressable } from 'react-native'; import { router, useLocalSearchParams } from 'expo-router'; import AsyncStorage from '@react-native-async-storage/async-storage';
-import { countdown, fmt, gbp, nightsBetween, parseRange, quote, friendlyError, PartyMember, freeCancelText, todayISO, stayInfo, stayText, holdEndText } from '@shared'; import { Btn, Card, Chip, Err, Field, H2, Muted, s, C, Loading } from '@/src/components/ui';
+import { countdown, fmt, gbp, nightsBetween, parseRange, quote, friendlyError, PartyMember, freeCancelText, todayISO, stayInfo, stayText, holdEndText, MARKETING_LABEL, MARKETING_SUBLINE, MARKETING_DEFAULT, consentArgs } from '@shared'; import { Btn, Card, Chip, Err, Field, H2, Muted, s, C, Loading } from '@/src/components/ui';
 import { sb, withTimeout, TEST_MODE } from '@/src/lib/sb'; import * as hap from '@/src/lib/haptics';
 export default function Hold() {
   const { id } = useLocalSearchParams<{ id: string }>(); const [h, setH] = useState<any>(null); const [group, setGroup] = useState<any[]>([]); const [v, setV] = useState<any>(null); const [prices, setPrices] = useState<any[]>([]);
-  const [party, setParty] = useState<PartyMember[]>([]); const [nm, setNm] = useState(''); const [ty, setTy] = useState<PartyMember['type']>('guest'); const [now, setNow] = useState(Date.now()); const [err, setErr] = useState<{ text: string; retry: boolean } | null>(null); const [busy, setBusy] = useState(false);
+  const [party, setParty] = useState<PartyMember[]>([]); const [nm, setNm] = useState(''); const [ty, setTy] = useState<PartyMember['type']>('guest'); const [now, setNow] = useState(Date.now()); const [err, setErr] = useState<{ text: string; retry: boolean } | null>(null); const [busy, setBusy] = useState(false); const [mk, setMk] = useState(MARKETING_DEFAULT);
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
   async function load() { setErr(null); try { const { data, error } = await withTimeout(sb().from('holds').select('*, swims(name)').eq('id', id).single()); if (error) throw error; setH(data);
     const [g, vv, pp] = await Promise.all([data.group_id ? sb().from('holds').select('*, swims(name)').eq('group_id', data.group_id) : Promise.resolve({ data: [] }), sb().from('venues').select('*').eq('id', data.venue_id).single(), sb().from('prices').select('*').eq('venue_id', data.venue_id).is('swim_id', null)]);
@@ -14,6 +14,7 @@ export default function Hold() {
   const cd = countdown(h.expires_at, now); const expired = h.status !== 'active' || cd.left === 0;
   async function confirm() { setBusy(true); setErr(null);
     try { const { data, error } = await withTimeout(sb().rpc('test_confirm_booking', { p_hold_id: h.id, p_party: party }), 10000); if (error) throw error;
+      const ca = consentArgs(mk, 'app'); if (ca) await sb().rpc('set_marketing_consent', ca);
       const ch = await AsyncStorage.getItem('changeFrom'); if (ch) { await AsyncStorage.removeItem('changeFrom'); await sb().rpc('cancel_booking', { p_booking_id: ch }); }
       hap.success(); router.replace(`/booking/${data.id}?new=1`); } catch (e: any) { hap.fail(); setErr(friendlyError(e)); setBusy(false); } }
   return <ScrollView style={s.screen} contentContainerStyle={s.pad}>
@@ -30,6 +31,9 @@ export default function Hold() {
       <Row a={`Pay now${v.deposit_percent ? ` (${v.deposit_percent}% deposit)` : ''}`} b={gbp(q.payNow)} />{q.payOnArrival > 0 && <Row a="Pay venue on arrival" b={gbp(q.payOnArrival)} />}
       <Muted>Cancellation: free up to {v.cancel_free_days} days before arrival, then {String(v.cancel_after).replace('_', ' ')}. Cancel or change dates yourself in My bookings.</Muted></Card>
     <View testID="payment-placeholder" style={{ borderWidth: 2, borderStyle: 'dashed', borderColor: '#888', borderRadius: 14, padding: 14, marginBottom: 12, alignItems: 'center' }}><Text style={{ fontWeight: '800', fontSize: 16 }}>PAYMENT PLACEHOLDER</Text><Muted>No Stripe in this test build. Later: card, Apple Pay and Google Pay via Stripe, paid to the venue's own account.</Muted></View>
+    <Pressable testID="marketing-optin" accessibilityRole="checkbox" accessibilityState={{ checked: mk }} aria-checked={mk} accessibilityLabel={`${MARKETING_LABEL}. ${MARKETING_SUBLINE}`} onPress={() => setMk(!mk)} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', minHeight: 48, backgroundColor: '#fff', borderRadius: 14, padding: 14, marginBottom: 12, borderWidth: 1, borderColor: '#e3e7e4' }}>
+      <View testID="marketing-box" style={{ width: 26, height: 26, borderRadius: 6, borderWidth: 2, borderColor: C.black, backgroundColor: mk ? C.black : '#fff', alignItems: 'center', justifyContent: 'center' }}>{mk ? <Text style={{ color: '#fff', fontWeight: '800' }}>✓</Text> : null}</View>
+      <View style={{ flex: 1 }}><Text style={[s.t, { fontWeight: '700' }]}>{MARKETING_LABEL}</Text><Muted>{MARKETING_SUBLINE}</Muted></View></Pressable>
     {err && <Err testID="confirm-error" text={err.text} onRetry={err.retry ? confirm : undefined} />}
     <View testID="pay-split" accessibilityLabel={`Pay now ${gbp(q.payNow)}${q.payOnArrival > 0 ? `, ${gbp(q.payOnArrival)} at the venue` : ''}. ${freeCancelText(a, v.cancel_free_days, todayISO())}.`} style={{ backgroundColor: C.black, borderRadius: 14, padding: 14, marginBottom: 4 }}>
       <Text testID="pay-now" style={{ color: C.gold, fontSize: 20, fontWeight: '800' }}>Pay now {gbp(q.payNow)}{v.deposit_percent ? ' deposit' : ''}</Text>

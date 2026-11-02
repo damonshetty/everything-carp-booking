@@ -4,3 +4,4 @@ export * from "./search";
 export * from './stay';
 export * from './ics';
 export * from './waitlist';
+export * from './consent';

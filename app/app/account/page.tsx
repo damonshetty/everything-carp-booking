@@ -1,6 +1,9 @@
 'use client';
-import Link from 'next/link'; import { sb } from '@/lib/sb'; import { useUser } from '@/lib/useUser';
-export default function Account() { const u = useUser();
+import Link from 'next/link'; import { sb } from '@/lib/sb'; import { useUser } from '@/lib/useUser'; import { useEffect, useState } from 'react'; import { MARKETING_LABEL, MARKETING_SUBLINE } from '@shared/consent';
+export default function Account() { const u = useUser(); const [mk, setMk] = useState<boolean | null>(null); const [busy, setBusy] = useState(false); const [mkErr, setMkErr] = useState('');
+  useEffect(() => { if (u) sb().from('marketing_consent').select('opted_in').maybeSingle().then(r => setMk(!!r.data?.opted_in)); }, [u]);
+  async function toggle(v: boolean) { const prev = mk; setMk(v); setBusy(true); setMkErr(''); const { error } = await sb().rpc('set_marketing_consent', { p_opt_in: v, p_source: 'account' }); if (error) { setMk(prev); setMkErr("Couldn't save that. Please try again."); } setBusy(false); }
   return <><header className="h">Account</header><main>{u ? <><div className="card"><b data-testid="who">{u.email}</b><div className="muted">Fake test account</div></div><div className="card"><Link href="/outbox" data-testid="link-outbox">Messages (test outbox, never sent)</Link><br /><Link href="/onboarding" data-testid="link-onboarding">List your venue (onboarding)</Link><br /><Link href="/admin/setup">Admin: set up a venue</Link></div>
-    <div className="card">Payment cards: stored by Stripe later, never by us</div><div className="card">Privacy and data (test build)</div>
+    <div className="card">Payment cards: stored by Stripe later, never by us</div><label className="card" data-testid="account-marketing" style={{ display: 'flex', gap: 12, alignItems: 'flex-start', minHeight: 44 }}><input type="checkbox" data-testid="account-marketing-checkbox" checked={!!mk} disabled={mk === null || busy} onChange={e => toggle(e.target.checked)} style={{ width: 24, height: 24, flex: '0 0 24px' }} /><span><b>{MARKETING_LABEL}</b><div className="muted">{MARKETING_SUBLINE} Untick to stop at once.</div>{mkErr && <div className="err" data-testid="account-marketing-error">{mkErr}</div>}</span></label>
+    <div className="card">Privacy and data (test build): booking names, phone numbers and notes are removed 12 months after your fishing date.</div>
     <button className="btn sec" data-testid="signout" onClick={() => sb().auth.signOut()}>Sign out</button></> : <Link className="btn" href="/login?next=/account">Sign in</Link>}</main></>; }

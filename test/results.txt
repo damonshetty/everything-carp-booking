@@ -209,3 +209,7 @@ CSV 151 = 137 unclear addresses + 17 owners - 3 merged rows (#199 The Old Quarry
 Council/CRT official-page landlines ON: 12 (ids 53,54,174,175,176,221,472,473,492,551,581,783); 5 mobiles stay OFF. Totals: ON 287, OFF 106 of 393.
 LAUNCH-CHECKLIST: added 'Pending Damon: Contacts rules + counts'.
 Tests: contacts + contacts-lock 5/5; jest 37/37; full Playwright 76 passed, 2 failed under load (desktop-frame, import clashes) -> both pass alone 5/5.
+
+## 2026-11-03 01:00 (Europe/London) feedback review 291e3fc fixes (044)
+- Jest 46/46, tsc web+Expo OK, Expo and Next builds OK
+- Playwright full suite 81/81 passed (10.5m), workers 1, no flakes (must.spec login now waits for a ready page and retries once)

@@ -9,7 +9,8 @@ test('web: staff send pilot feedback from the dashboard', async ({ browser }) =>
   test.setTimeout(90000); const p = await userPage(browser, 'staff'); await p.goto('/dashboard');
   const card = p.getByTestId('fb-card'); await card.scrollIntoViewIfNeeded(); await expect(card).toContainText('How are we doing?'); await expect(card).toContainText('Only the Everything Carp team sees your answers');
   await p.getByTestId('fb-send').click(); await expect(p.getByTestId('fb-msg')).toContainText('1 to 5');
-  await card.screenshot({ path: SHOT('web-error') });
+  { const m = (await p.getByTestId('fb-msg').boundingBox())!; const nav = await p.evaluate(() => document.querySelector('nav.tabs')!.getBoundingClientRect().top); expect(m.y + m.height, 'error above the tab bar').toBeLessThanOrEqual(nav); }
+  await p.screenshot({ path: SHOT('web-error') });
   await p.getByTestId('fb-ease-4').check(); await expect(p.getByTestId('fb-ease-4')).toBeChecked();
   await p.getByTestId('fb-ease-4').press('ArrowRight'); await expect(p.getByTestId('fb-ease-5')).toBeChecked(); await p.getByTestId('fb-ease-4').check(); // N4: native radios, arrow keys work
   await p.getByTestId('fb-send').click(); await expect(p.getByTestId('fb-msg')).toContainText('recommend');
@@ -18,6 +19,7 @@ test('web: staff send pilot feedback from the dashboard', async ({ browser }) =>
   await card.screenshot({ path: SHOT('web-filled') });
   for (const w of [320, 1366]) { await p.setViewportSize({ width: w, height: 900 }); await card.scrollIntoViewIfNeeded();
     const ov = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); expect(ov, 'no sideways scroll at ' + w).toBeLessThanOrEqual(0);
+    const cb = (await card.boundingBox())!; for (const t of ['fb-ease-5', 'fb-rec-no']) { const lb = (await p.getByTestId(t).locator('xpath=..').boundingBox())!; expect(lb.x + lb.width, t + ' inside card at ' + w).toBeLessThanOrEqual(cb.x + cb.width); expect(lb.x).toBeGreaterThanOrEqual(cb.x); }
     await card.screenshot({ path: SHOT('web-' + w) }); } await p.setViewportSize({ width: 390, height: 844 });
   await p.getByTestId('fb-send').click(); await expect(p.getByTestId('fb-msg')).toContainText('Thanks. Your feedback is saved.');
   await card.screenshot({ path: SHOT('web-thanks') });

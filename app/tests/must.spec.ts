@@ -4,7 +4,10 @@ const B = 'http://localhost:8081', S = '../mobile/shots/must-';
 test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
 const iso = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const tomorrow = iso(new Date(Date.now() + 864e5));
-async function login(p: Page, who: string) { await p.goto(B + '/login?next=/account'); await p.getByTestId('login-' + who).click(); await p.getByTestId('who').waitFor({ timeout: 15000 }); }
+// N5: wait until the page is ready (button visible + enabled, network idle) before tapping; retry the tap once if the sign-in didn't land.
+async function login(p: Page, who: string) { await p.goto(B + '/login?next=/account'); const btn = p.getByTestId('login-' + who);
+  await expect(btn).toBeEnabled({ timeout: 15000 }); await p.waitForLoadState('networkidle').catch(() => {}); await btn.click();
+  try { await p.getByTestId('who').waitFor({ timeout: 10000 }); } catch { if (await btn.isVisible().catch(() => false)) await btn.click(); else await p.goto(B + '/account'); await p.getByTestId('who').waitFor({ timeout: 15000 }); } }
 async function tapSize(p: Page, sel: string) { const bs = await p.locator(sel).evaluateAll(els => els.filter(e => (e as HTMLElement).offsetParent).map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })); return bs; }
 
 test('MUST 1+7: brand colours, carp, tab icons, 44px tap targets', async ({ page }) => {

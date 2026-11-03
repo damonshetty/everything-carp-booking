@@ -79,4 +79,4 @@ Decisions for Damon: confirm the 151 CSV rows; confirm council/CRT mobiles stay 
 - [ ] Venue copy sign-off (app/lib/venueCopy.ts) is back to the placeholder "[SIGN-OFF TBC], Everything Carp". Damon must confirm the names himself (Dan or Danny?) before it is filled in, on test or live.
 
 ## Pilot feedback form (TEST, migration 042)
-- [ ] venue_feedback table + submit_venue_feedback(): test_mode guarded, TEST venues only, staff read own venue, admins read all. Nothing is emailed. Only admins and the person who wrote it can read it (043). Text and user link cleared after retention_months_feedback months (placeholder 12, Damon's decision); user link nulled if the account is deleted.
+- [ ] venue_feedback table + submit_venue_feedback(): test_mode guarded, TEST venues only. Nothing is emailed. Only admins and the person who wrote it can read it (043). Text and user link cleared after retention_months_feedback months (placeholder 12, Damon's decision); user link nulled if the account is deleted.

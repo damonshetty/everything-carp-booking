@@ -57,3 +57,6 @@ header.h::before{content:"";flex:0 0 36px;height:36px;background:url(/brand/carp
 /* MR2: grouped filter chips with small labels */
 .fgroup{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:4px 0}.flabel{flex:0 0 64px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#556}
 .linkbtn{background:none;border:0;padding:12px 0;color:#1f5135;text-decoration:underline;font-size:15px;cursor:pointer;text-align:left}
+
+/* pilot feedback options: wrap on small screens, natural width on wide ones */
+.row.fb-opts{flex-wrap:wrap}.row.fb-opts>*{flex:0 0 auto;padding:0 12px;box-sizing:border-box}

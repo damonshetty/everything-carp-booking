@@ -73,3 +73,9 @@ Counts:
 - notes/contact-review-for-damon.csv: 151 rows = 137 unclear addresses + 17 owners - 3 venues with both in one row (The Old Quarry Betchworth #199, Thorney Weir #209, Llandyfan Camping & Fishing #1405). Nothing dropped. 3 owner rows (Fernhill Fishery #268, Green/Blue Lagoon Arlesey #579/#580) are club waters whose street is postcode-only by rule.
 Decisions for Damon: confirm the 151 CSV rows; confirm council/CRT mobiles stay hidden; legal/fee wording still TBC.
 - Run after ca9ade9 follow-up: desktop-frame.spec "desktop frame flow" and import.spec "clashes, unknown swims…" timed out under full load; both files pass alone (5/5).
+
+## Venue sign-off name (set on TEST only)
+- [ ] Venue copy sign-off (app/lib/venueCopy.ts) now reads "Damon and Danny, Everything Carp" on the TEST build only, to match outreach emails. Damon must confirm this himself before anything goes live. Fee wording, approval time, contact line and call link are still placeholders.
+
+## Pilot feedback form (TEST, migration 042)
+- [ ] venue_feedback table + submit_venue_feedback(): test_mode guarded, TEST venues only, staff read own venue, admins read all. Nothing is emailed. Decide retention and who reads replies before any live use.

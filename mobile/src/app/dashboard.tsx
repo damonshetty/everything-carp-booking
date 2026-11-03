@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'; import { Alert, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { VENUE_COLS, addDays, fmt, parseRange, gbp, todayISO, friendlyError, arrivals, owed, calendarGrid, telUrl, type DashBooking } from '@shared';
 import { Btn, Card, Carp, Chip, Err, Field, H2, Loading, Muted, Ok, s, C, MIN_TAP } from '@/src/components/ui'; import { DateStrip, Stepper } from '@/src/components/DateStrip'; import { ScrollCue } from '@/src/components/ScrollCue'; import { sb } from '@/src/lib/sb'; import { useUser } from '@/src/lib/useUser'; import { useAvailability } from '@/src/lib/useAvailability';
-import * as hap from '@/src/lib/haptics';
+import * as hap from '@/src/lib/haptics'; import { FeedbackCard } from '@/src/components/FeedbackCard';
 const DAYS = 14; const CELL: Record<string, [string, string, string]> = { free: ['#fff', '#14532d', ''], held: [C.heldBg, C.held, '⏳'], booked: [C.bookedBg, C.booked, '✕'], blocked: ['#d9d9d9', '#333', '⛔'] };
 const clean = (n?: string | null) => (n || '').replace(' (TEST)', '');
 export default function Dash() { const u = useUser(); const [v, setV] = useState<any>(null); const [swims, setSwims] = useState<any[]>([]); const [bk, setBk] = useState<DashBooking[]>([]); const [blocks, setBlocks] = useState<any[]>([]);
@@ -62,6 +62,7 @@ export default function Dash() { const u = useUser(); const [v, setV] = useState
     <Card><H2>Block a swim</H2><View style={s.row}>{swims.map(x => <Chip key={x.id} testID={'block-swim-' + x.name.replace(/\W+/g, '-')} title={clean(x.name)} on={swim === x.id} onPress={() => setSwim(x.id)} />)}</View>
       <DateStrip value={from} onChange={setFrom} /><Stepper testID="block-nights" value={n} onChange={setN} unit="nights" /><Btn testID="block" title={`Block ${fmt(from)} for ${n} night${n > 1 ? 's' : ''}`} onPress={() => blockRange(swim, from, n)} />
       {blocks.map(b => { const [a, d] = parseRange(b.nights); return <View key={b.id} style={[s.row, { justifyContent: 'space-between' }]}><Text style={s.t}>{clean(b.swims.name)}: {fmt(a)}–{fmt(d)}</Text><Chip title="Unblock" label={`Unblock ${b.swims.name} ${fmt(a)}`} onPress={() => unblock(b.id)} /></View>; })}</Card>
+    {v.is_test ? <FeedbackCard venueId={v.id} /> : null}
     <Muted>Import of existing bookings is on the web dashboard.</Muted></ScrollView>; }
 function Mini({ title, onPress, disabled, busy, testID, label, kind }: { title: string; onPress: () => void; disabled?: boolean; busy?: boolean; testID?: string; label: string; kind?: 'plain' }) {
   return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled || busy} onPress={() => { hap.tap(); onPress(); }}

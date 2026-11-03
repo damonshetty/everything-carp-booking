@@ -1,5 +1,5 @@
 'use client';
-import { PublicNumberToggle } from '@/lib/PublicNumberToggle';
+import { PublicNumberToggle } from '@/lib/PublicNumberToggle'; import { FeedbackCard } from '@/lib/FeedbackCard';
 import { VENUE_COLS } from '@shared';
 import { useEffect, useState } from 'react'; import Link from 'next/link'; import { sb, parseRange, fmt, addDays, overlaps, gbp } from '@/lib/sb'; import { useUser } from '@/lib/useUser'; import { useAvailability } from '@/lib/useAvailability';
 const initials = (n?: string | null) => (n || '').split(/\s+/).filter(Boolean).map(w => w[0].toUpperCase() + '.').join('');
@@ -73,5 +73,6 @@ export default function Dash() {
         <div className="row"><button className="btn" data-testid="block-confirm-yes" onClick={() => block(true)}>Block anyway</button><button className="btn sec" data-testid="block-confirm-no" onClick={() => setConfirmOffer(false)}>Keep the offer</button></div></div>}{msg && <div className="muted" data-testid="block-msg">{msg}</div>}
       {offers.map(o => { const [a, d] = parseRange(o.nights); return <div key={o.id} className="muted" data-testid="offer-row">{o.swims.name}: {fmt(a)}–{fmt(d)} · Offered to a waitlist angler until {hhmm(o.expires_at)}</div>; })}
       {blocks.map(b => { const [a, d] = parseRange(b.nights); return <div key={b.id} className="row" style={{ alignItems: 'center' }}><span>{b.swims.name}: {fmt(a)}–{fmt(d)}</span><button className="tag" style={{ border: 0, flex: 0 }} onClick={() => unblock(b.id)}>Unblock</button></div>; })}</div>
+    {v.is_test && <FeedbackCard venueId={v.id} />}
   </main></>;
 }

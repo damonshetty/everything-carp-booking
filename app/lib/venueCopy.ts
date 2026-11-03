@@ -3,7 +3,7 @@
 export const VENUE_COPY = {
   fee: '[FEE WORDING TBC] Free for venues during the pilot. No fees for anglers.',
   approval: 'We aim to approve within [APPROVAL TIME TBC].',
-  signoff: 'Damon and Danny, Everything Carp', // TEST only: Damon to confirm before anything goes live
+  signoff: '[SIGN-OFF TBC], Everything Carp', // Damon to confirm the names himself
   contact: '[CONTACT TBC]',
   callLabel: 'Book a 10-minute call',
   callLink: '[CALL LINK TBC]', // not a real URL yet; nothing is booked or sent from this build

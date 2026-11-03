@@ -9,9 +9,9 @@ export function Btn({ title, onPress, kind = 'primary', disabled, busy, testID, 
     disabled={disabled || busy} onPress={() => { tap(); onPress(); }} hitSlop={6}
     style={({ pressed }) => [s.btn, disabled ? { backgroundColor: '#e6e6e6', borderColor: '#9a9a9a' } : { backgroundColor: bg, borderColor: kind === 'secondary' ? C.black : bg, opacity: pressed ? 0.8 : 1 }]}>
     {busy ? <ActivityIndicator color={fg} /> : <Text style={[s.btnT, { color: disabled ? '#3d3d3d' : fg }]}>{title}</Text>}</Pressable>; }
-export function Chip({ title, on, onPress, testID, label }: { title: string; on?: boolean; onPress: () => void; testID?: string; label?: string }) {
-  return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label || title} accessibilityState={{ selected: !!on }} onPress={() => { tap(); onPress(); }} hitSlop={4}
-    style={[s.chip, on && { backgroundColor: C.black }]}><Text style={[s.chipT, on && { color: C.gold }]}>{title}</Text></Pressable>; }
+export function Chip({ title, on, onPress, testID, label, style, radio }: { title: string; on?: boolean; onPress: () => void; testID?: string; label?: string; style?: ViewStyle; radio?: boolean }) {
+  return <Pressable testID={testID} accessibilityRole={radio ? 'radio' : 'button'} accessibilityLabel={label || title} accessibilityState={radio ? { checked: !!on } : { selected: !!on }} onPress={() => { tap(); onPress(); }} hitSlop={4}
+    style={[s.chip, style, on && { backgroundColor: C.black }]}><Text style={[s.chipT, on && { color: C.gold }]}>{title}</Text></Pressable>; }
 export function Tag({ title, tone = 'plain', testID }: { title: string; tone?: 'plain' | 'free' | 'held' | 'booked'; testID?: string }) {
   const m = { plain: ['#efece4', C.black], free: [C.freeBg, C.free], held: [C.heldBg, C.held], booked: [C.bookedBg, C.booked] }[tone];
   return <View testID={testID} style={[s.tag, { backgroundColor: m[0] }]}><Text style={{ color: m[1], fontWeight: '700', fontSize: 13 }}>{title}</Text></View>; }

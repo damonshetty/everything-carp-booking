@@ -6,5 +6,6 @@ test('rating out of range is refused', () => { expect(feedbackError({ ...ok, eas
 test('free text is optional', () => { expect(feedbackError(ok)).toBeNull(); });
 test('long answers refused', () => { expect(feedbackError({ ...ok, comments: 'x'.repeat(4001) })).toMatch(/4000/); expect(feedbackError({ ...ok, confusing: 'x'.repeat(2001) })).toMatch(/2000/); });
 test('args are trimmed and match the RPC', () => { expect(feedbackArgs(900010, { ...ok, missing: '  card payments ' })).toEqual({ p_venue: 900010, p_ease: 4, p_confusing: '', p_missing: 'card payments', p_recommend: 'yes', p_comments: '' }); });
-test('replies are plain and friendly', () => { expect(feedbackReply({ ok: true }, null)).toEqual({ ok: true, text: FEEDBACK_COPY.thanks }); expect(feedbackReply(null, { message: 'x' }).ok).toBe(false); expect(feedbackReply({ ok: false, reason: 'too_many' }, null).text).toMatch(/later/); });
+test('replies are plain and friendly', () => { expect(feedbackReply({ ok: true }, null)).toEqual({ ok: true, text: FEEDBACK_COPY.thanks }); expect(feedbackReply(null, { message: 'x' }).ok).toBe(false); expect(feedbackReply({ ok: false, reason: 'too_many' }, null).text).toMatch(/try again in an hour/); });
+test('N2: plain thanks', () => { expect(FEEDBACK_COPY.thanks).toBe('Thanks. Your feedback is saved.'); expect(FEEDBACK_COPY.intro).not.toMatch(/really/); });
 test('copy says who sees answers', () => { expect(FEEDBACK_COPY.intro).toMatch(/Only the Everything Carp team/); });

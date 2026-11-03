@@ -9,16 +9,22 @@ test('web: staff send pilot feedback from the dashboard', async ({ browser }) =>
   test.setTimeout(90000); const p = await userPage(browser, 'staff'); await p.goto('/dashboard');
   const card = p.getByTestId('fb-card'); await card.scrollIntoViewIfNeeded(); await expect(card).toContainText('How are we doing?'); await expect(card).toContainText('Only the Everything Carp team sees your answers');
   await p.getByTestId('fb-send').click(); await expect(p.getByTestId('fb-msg')).toContainText('1 to 5');
-  await p.getByTestId('fb-ease-4').click(); await expect(p.getByTestId('fb-ease-4')).toHaveAttribute('aria-checked', 'true');
+  await card.screenshot({ path: SHOT('web-error') });
+  await p.getByTestId('fb-ease-4').check(); await expect(p.getByTestId('fb-ease-4')).toBeChecked();
+  await p.getByTestId('fb-ease-4').press('ArrowRight'); await expect(p.getByTestId('fb-ease-5')).toBeChecked(); await p.getByTestId('fb-ease-4').check(); // N4: native radios, arrow keys work
   await p.getByTestId('fb-send').click(); await expect(p.getByTestId('fb-msg')).toContainText('recommend');
   const note = 'PW web ' + Date.now();
-  await p.getByTestId('fb-confusing').fill('Prices step took a minute to find'); await p.getByTestId('fb-missing').fill('Season tickets'); await p.getByTestId('fb-rec-yes').click(); await p.getByTestId('fb-comments').fill(note);
+  await p.getByTestId('fb-confusing').fill('Prices step took a minute to find'); await p.getByTestId('fb-missing').fill('Season tickets'); await p.getByTestId('fb-rec-yes').check(); await p.getByTestId('fb-comments').fill(note);
   await card.screenshot({ path: SHOT('web-filled') });
-  await p.getByTestId('fb-send').click(); await expect(p.getByTestId('fb-msg')).toContainText("Thanks, that's really helpful");
+  for (const w of [320, 1366]) { await p.setViewportSize({ width: w, height: 900 }); await card.scrollIntoViewIfNeeded();
+    const ov = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); expect(ov, 'no sideways scroll at ' + w).toBeLessThanOrEqual(0);
+    await card.screenshot({ path: SHOT('web-' + w) }); } await p.setViewportSize({ width: 390, height: 844 });
+  await p.getByTestId('fb-send').click(); await expect(p.getByTestId('fb-msg')).toContainText('Thanks. Your feedback is saved.');
   await card.screenshot({ path: SHOT('web-thanks') });
   const st = await tok('staff'); const vid = await staffVenue(st);
   const mine = await (await api(`/rest/v1/venue_feedback?select=ease,recommend,comments&venue_id=eq.${vid}&comments=eq.${encodeURIComponent(note)}`, st)).json(); expect(mine).toEqual([{ ease: 4, recommend: 'yes', comments: note }]);
   const ad = await (await api(`/rest/v1/venue_feedback?select=id&comments=eq.${encodeURIComponent(note)}`, await tok('admin'))).json(); expect(ad.length).toBe(1);
+  const own = await (await api(`/rest/v1/venue_feedback?select=id&comments=eq.${encodeURIComponent(note)}`, await tok('owner'))).json(); expect(own).toEqual([]); // S1: other staff can't read it
   const other = await (await api(`/rest/v1/venue_feedback?select=id&comments=eq.${encodeURIComponent(note)}`, await tok('a'))).json(); expect(other).toEqual([]);
   // no outbox rows or messages: the outbox only takes booking messages, and this feature never writes to it
   await p.getByTestId('fb-again').click(); await expect(p.getByTestId('fb-send')).toBeVisible();
@@ -38,8 +44,11 @@ test('Expo web: staff send pilot feedback', async ({ browser }) => {
   test.setTimeout(90000); const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }); const p = await ctx.newPage(); const B = 'http://localhost:8081';
   await p.goto(B + '/login'); await p.getByTestId('login-staff').click(); await p.waitForTimeout(3000); await p.goto(B + '/dashboard');
   const card = p.getByTestId('fb-card'); await card.waitFor({ timeout: 20000 }); await card.scrollIntoViewIfNeeded(); await expect(card).toContainText('How are we doing?');
+  await p.getByTestId('fb-send').click(); await expect(p.getByTestId('fb-msg')).toContainText('1 to 5'); await card.screenshot({ path: MSHOT('expo-error') });
+  const w = await p.getByTestId('fb-ease-1').boundingBox(); expect(w!.width).toBeGreaterThanOrEqual(44); // S6
   await p.getByTestId('fb-ease-5').click(); await p.getByTestId('fb-missing').fill('Text reminders for anglers'); await p.getByTestId('fb-rec-maybe').click(); await p.getByTestId('fb-comments').fill('PW expo ' + Date.now());
   await card.screenshot({ path: MSHOT('expo-filled') });
-  await p.getByTestId('fb-send').click(); await expect(p.getByTestId('fb-msg')).toContainText("Thanks, that's really helpful");
+  await p.setViewportSize({ width: 320, height: 800 }); await card.screenshot({ path: MSHOT('expo-320') }); await p.setViewportSize({ width: 390, height: 844 });
+  await p.getByTestId('fb-send').click(); await expect(p.getByTestId('fb-msg')).toContainText('Thanks. Your feedback is saved.');
   await card.screenshot({ path: MSHOT('expo-thanks') });
 });

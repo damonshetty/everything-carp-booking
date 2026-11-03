@@ -5,7 +5,7 @@ export const FEEDBACK_EMPTY: FeedbackForm = { ease: null, confusing: '', missing
 export const FEEDBACK_LIMITS = { confusing: 2000, missing: 2000, comments: 4000 } as const;
 export const FEEDBACK_COPY = {
   title: 'How are we doing?',
-  intro: "You're one of our first venues, so your thoughts really help. It takes about a minute. Only the Everything Carp team sees your answers.",
+  intro: "You're one of our first venues, so your thoughts help. It takes about a minute. Only the Everything Carp team sees your answers.",
   ease: 'How easy was it to set up? (1 = hard, 5 = easy)',
   confusing: 'Was anything confusing?',
   missing: "Is there anything you'd like that isn't there yet?",
@@ -13,7 +13,7 @@ export const FEEDBACK_COPY = {
   recommendOpts: [['yes', 'Yes'], ['maybe', 'Maybe'], ['no', 'No']] as [Recommend, string][],
   comments: 'Anything else? (optional)',
   send: 'Send feedback',
-  thanks: "Thanks, that's really helpful. We read every reply.",
+  thanks: 'Thanks. Your feedback is saved.',
   again: 'Send more feedback',
 } as const;
 export function feedbackError(f: FeedbackForm): string | null {
@@ -26,5 +26,5 @@ export const feedbackArgs = (venueId: number, f: FeedbackForm) => ({ p_venue: ve
 export function feedbackReply(data: any, error: any): { ok: boolean; text: string } {
   if (error) return { ok: false, text: "Sorry, that didn't send. Please try again in a moment." };
   if (data?.ok) return { ok: true, text: FEEDBACK_COPY.thanks };
-  const r = data?.reason; return { ok: false, text: r === 'too_many' ? "You've sent a lot of feedback this hour. Please try again later." : r === 'too_long' ? 'One of your answers is a bit long. Please shorten it.' : 'Please answer the 1 to 5 question and the recommend question.' };
+  const r = data?.reason; return { ok: false, text: r === 'too_many' ? "You've sent a lot of feedback this hour. Please try again in an hour." : r === 'too_long' ? 'One of your answers is a bit long. Please shorten it.' : 'Please answer the 1 to 5 question and the recommend question.' };
 }

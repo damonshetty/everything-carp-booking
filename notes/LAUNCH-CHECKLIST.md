@@ -12,6 +12,7 @@ Legal points are Damon's decisions; these notes are not legal advice.
   - test_reset_onboarding;
   - test_cleanup_range and the private.test_users allowlist;
   - claim_test_venue, onb_stripe_stub, admin_save_draft (TEST-only path), and onb_finish's online path.
+  - submit_venue_feedback and the venue_feedback table (pilot feedback form, 042/043; TEST venues only, calls require_test_mode). Decide before live whether the pilot form ships at all.
 - [ ] Exclude the TEST venues (id >= 900000 / venues.is_test) and their fixtures from production: the 'acct_TEST_FIXTURE_*' payout rows (020), test swims, prices and bookings.
   - These real staff actions still have is_test-only behaviour and are NOT behind require_test_mode: staff_check_in / mark_paid / undo (007/008) and the venues_directory_not_bookable constraint.
 - [ ] Test-login route (/api/test-login): it must not exist in production. The early version checked only the Host header (b54987c M1). It now goes through testLoginAllowed, which uses a socket stamp (local socket only), not the Host header, and it returns 404 under NODE_ENV=production (a31b103). Leave the route out of the production build, and confirm it 404s on the real deploy.
@@ -74,8 +75,8 @@ Counts:
 Decisions for Damon: confirm the 151 CSV rows; confirm council/CRT mobiles stay hidden; legal/fee wording still TBC.
 - Run after ca9ade9 follow-up: desktop-frame.spec "desktop frame flow" and import.spec "clashes, unknown swims…" timed out under full load; both files pass alone (5/5).
 
-## Venue sign-off name (set on TEST only)
-- [ ] Venue copy sign-off (app/lib/venueCopy.ts) now reads "Damon and Danny, Everything Carp" on the TEST build only, to match outreach emails. Damon must confirm this himself before anything goes live. Fee wording, approval time, contact line and call link are still placeholders.
+## Venue sign-off name (Damon to confirm)
+- [ ] Venue copy sign-off (app/lib/venueCopy.ts) is back to the placeholder "[SIGN-OFF TBC], Everything Carp". Damon must confirm the names himself (Dan or Danny?) before it is filled in, on test or live.
 
 ## Pilot feedback form (TEST, migration 042)
-- [ ] venue_feedback table + submit_venue_feedback(): test_mode guarded, TEST venues only, staff read own venue, admins read all. Nothing is emailed. Decide retention and who reads replies before any live use.
+- [ ] venue_feedback table + submit_venue_feedback(): test_mode guarded, TEST venues only, staff read own venue, admins read all. Nothing is emailed. Only admins and the person who wrote it can read it (043). Text and user link cleared after retention_months_feedback months (placeholder 12, Damon's decision); user link nulled if the account is deleted.

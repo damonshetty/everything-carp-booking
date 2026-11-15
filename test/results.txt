@@ -227,3 +227,12 @@ Built (TEST only):
 Tests: Jest 51/51 (was 46; +5 seo unit tests). tsc app OK. Playwright seo.spec + widget.spec 7/7. Full Playwright 88/88 in 9.7m (workers 1, no failures).
 Lighthouse (mobile, local demos): plain 100 / CLS 0 / FCP 0.7s; widget idle 100 / CLS 0 / FCP 0.8s / LCP 1.0s / TBT 4ms. See notes/perf/widget-lighthouse.md.
 Shots: app/shots/seo-home.png, seo-venue.png, seo-canonical.png, bookable-off.png, bookable-on.png, widget-idle.png, widget-open.png, widget-plain.png.
+
+== 2026-11-15 ~01:45 (Europe/London) review 6f51674 SHOULD fixes (TEST only) ==
+1. Checklist: before ALLOW_PUBLIC_INDEXING, Damon picks per venue noindex+directory canonical or indexable+self-canonical. Code uses /venue/{slug} as canonical when a slug is opened for indexing.
+2. Checklist notes robots.txt vs noindex trade-off. robots.txt: Disallow /hold$ and /hold/, keep /holds (no bare /hold).
+3. isIndexablePath now takes bookable; middleware looks it up so X-Robots-Tag matches the meta tag.
+4. Widget: iframe height min(640px, 85vh); Close returns focus; aria-controls; focus moves into the frame; Book now is a real <a href> when JS is off. Live-site warning kept.
+
+Tests: Jest 51/51, tsc app OK, Playwright seo.spec + widget.spec 8/8. Full suite not re-run (previous 88/88, this is a small follow-up).
+Shots: app/shots/widget-idle.png, widget-open.png, widget-closed.png, widget-plain.png.

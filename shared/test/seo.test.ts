@@ -1,28 +1,34 @@
-import { indexEnvFrom, isIndexablePath, robotsTag, directoryListingUrl, bookStateFromParams, hrefHasBookingQuery } from '../src/seo';
+import { indexEnvFrom, isIndexablePath, robotsTag, directoryListingUrl, venueCanonical, bookStateFromParams, hrefHasBookingQuery } from '../src/seo';
 const off = indexEnvFrom('0', 'example-lakes-test');
 const on = indexEnvFrom('1', 'example-lakes-test, other-water');
+const listing = 'https://everythingcarp.co.uk/lakes/example-lakes/';
 
-test('indexing is off by default, even for a listed slug', () => {
+test('indexing is off by default, even for a listed bookable slug', () => {
   expect(off.allow).toBe(false);
-  expect(isIndexablePath('/venue/example-lakes-test', '', off)).toBe(false);
+  expect(isIndexablePath('/venue/example-lakes-test', '', off, true)).toBe(false);
   expect(robotsTag(false)).toBe('noindex, nofollow');
 });
 
-test('when the flag is on, only a clean /venue/{slug} on the list is indexable', () => {
-  expect(isIndexablePath('/venue/example-lakes-test', '', on)).toBe(true);
-  expect(isIndexablePath('/venue/example-lakes-test/', '', on)).toBe(false);
-  expect(isIndexablePath('/venue/example-lakes-test/book', '', on)).toBe(false);
-  expect(isIndexablePath('/venue/example-lakes-test', '?arrive=2027-03-01', on)).toBe(false);
-  expect(isIndexablePath('/venue/not-listed', '', on)).toBe(false);
-  expect(isIndexablePath('/', '', on)).toBe(false);
+test('when the flag is on, only a clean, bookable /venue/{slug} on the list is indexable', () => {
+  expect(isIndexablePath('/venue/example-lakes-test', '', on, true)).toBe(true);
+  expect(isIndexablePath('/venue/example-lakes-test', '', on, false)).toBe(false);
+  expect(isIndexablePath('/venue/example-lakes-test/', '', on, true)).toBe(false);
+  expect(isIndexablePath('/venue/example-lakes-test/book', '', on, true)).toBe(false);
+  expect(isIndexablePath('/venue/example-lakes-test', '?arrive=2027-03-01', on, true)).toBe(false);
+  expect(isIndexablePath('/venue/not-listed', '', on, true)).toBe(false);
+  expect(isIndexablePath('/', '', on, true)).toBe(false);
   expect(robotsTag(true)).toBe('all');
 });
 
-test('canonical is the directory permalink only when it is http(s)', () => {
-  expect(directoryListingUrl({ url: 'https://everythingcarp.co.uk/lakes/example-lakes/' })).toBe('https://everythingcarp.co.uk/lakes/example-lakes/');
+test('canonical is the directory permalink when noindex, and self when indexable', () => {
+  expect(directoryListingUrl({ url: listing })).toBe(listing);
   expect(directoryListingUrl({ url: 'javascript:alert(1)' })).toBeNull();
   expect(directoryListingUrl({ url: '/relative' })).toBeNull();
   expect(directoryListingUrl(null)).toBeNull();
+  expect(venueCanonical(false, 'example-lakes-test', listing)).toBe(listing);
+  expect(venueCanonical(true, 'example-lakes-test', listing)).toBe('/venue/example-lakes-test');
+  expect(venueCanonical(true, 'example-lakes-test', null)).toBe('/venue/example-lakes-test');
+  expect(venueCanonical(false, 'example-lakes-test', null)).toBeNull();
 });
 
 test('book state prefers the hash over the query string', () => {

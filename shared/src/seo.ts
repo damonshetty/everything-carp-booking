@@ -2,6 +2,8 @@
 // by default. Indexing can be opened later, per venue, with ALLOW_PUBLIC_INDEXING=1
 // and a slug list in INDEXABLE_VENUE_SLUGS. Off by default. Query-string booking
 // URLs and the book/checkout/account flows are never indexable.
+// When a slug is opened for indexing it gets a self-canonical; otherwise the
+// canonical points at the directory listing (noindex + listing canonical).
 export type IndexEnv = { allow: boolean; slugs: string[] };
 
 export const indexEnvFrom = (allow?: string, slugs?: string): IndexEnv => ({
@@ -9,8 +11,8 @@ export const indexEnvFrom = (allow?: string, slugs?: string): IndexEnv => ({
   slugs: (slugs || '').split(',').map(s => s.trim()).filter(Boolean),
 });
 
-export function isIndexablePath(pathname: string, search: string, env: IndexEnv): boolean {
-  if (!env.allow) return false;
+export function isIndexablePath(pathname: string, search: string, env: IndexEnv, bookable: boolean): boolean {
+  if (!bookable || !env.allow) return false;
   if (search && search !== '?') return false;
   const m = pathname.match(/^\/venue\/([^/]+)$/);
   if (!m) return false;
@@ -27,6 +29,12 @@ export function directoryListingUrl(data: unknown): string | null {
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
     return url.toString();
   } catch { return null; }
+}
+
+/** Self-canonical on /venue/{slug} when that slug is opened for indexing; otherwise the directory permalink. */
+export function venueCanonical(indexable: boolean, slug: string, listingUrl: string | null): string | null {
+  if (indexable && slug) return '/venue/' + slug;
+  return listingUrl;
 }
 
 export function bookStateFromParams(hash: string, search: string, fallbackArrive: string, fallbackNights = 2) {

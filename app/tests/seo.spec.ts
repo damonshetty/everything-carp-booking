@@ -32,9 +32,10 @@ test('robots.txt disallows checkout, account, api, waitlist, holds and date quer
   const res = await request.get('/robots.txt');
   expect(res.status()).toBe(200);
   const body = await res.text();
-  for (const line of ['Disallow: /checkout', 'Disallow: /account', 'Disallow: /api', 'Disallow: /waitlist', 'Disallow: /holds']) {
+  for (const line of ['Disallow: /checkout', 'Disallow: /account', 'Disallow: /api', 'Disallow: /waitlist', 'Disallow: /holds', 'Disallow: /hold$', 'Disallow: /hold/']) {
     expect(body).toContain(line);
   }
+  expect(body, 'bare /hold would also match /holds').not.toMatch(/^Disallow: \/hold$/m);
   expect(body).toMatch(/Disallow:\s+\/\*\?\*arrive=/);
   expect(body).toMatch(/Disallow:\s+\/\*\?\*nights=/);
   expect(body).toMatch(/Disallow:\s+\/\*\?\*swim=/);

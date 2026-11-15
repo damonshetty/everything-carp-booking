@@ -14,7 +14,7 @@ main{max-width:720px;margin:0 auto;padding:16px 14px 48px}
 .card{background:#fff;border-radius:12px;padding:14px;margin:10px 0;box-shadow:0 1px 3px #0002}
 .muted{color:#667;font-size:13px}.tag{display:inline-block;background:#e3efe7;border-radius:20px;padding:4px 10px;margin:3px 3px 3px 0;font-size:13px}
 .hero{height:140px;border-radius:12px;background:linear-gradient(120deg,#1f5135,#0d0d0d 60%,#f2b632);margin:10px 0}
-.btn{display:block;width:100%;border:0;background:var(--gold);color:var(--ink);text-align:center;padding:14px;border-radius:10px;font-weight:700;font-size:16px;cursor:pointer}
+.btn{display:block;width:100%;border:0;background:var(--gold);color:var(--ink);text-align:center;padding:14px;border-radius:10px;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none}
 </style>
 </head>
 <body>
@@ -36,7 +36,7 @@ main{max-width:720px;margin:0 auto;padding:16px 14px 48px}
       <b>Prices</b>
       <p>£28 per night · £12 day ticket · booking fee £0</p>
     </div>
-    <button class="btn" data-ec-book-now data-ec-src="/venue/example-lakes-test/book" data-testid="ec-book-now">Book now</button>
+    <a class="btn" href="/venue/example-lakes-test/book" data-ec-book-now data-ec-src="/venue/example-lakes-test/book" data-testid="ec-book-now" aria-controls="ec-widget-panel">Book now</a>
     <p class="muted">The booking form loads only when you tap Book now.</p>
   </main>
   <script src="/widget/book-now.js" defer></script>

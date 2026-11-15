@@ -6,3 +6,4 @@ export * from './ics';
 export * from './waitlist';
 export * from './consent';
 export * from './feedback';
+export * from './seo';

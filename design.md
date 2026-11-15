@@ -38,7 +38,7 @@ Source: Carp Directory handoff `/workspace/booking-handoff/` (fields.md, api-not
 - £0 guards: `ukfd_gbp()` (empty, 0 or negative = no price, shown as "Price not published") and `ukfd_night_ok()` (no night prices when night_fishing = no). Lake-exclusive £0 note parts are dropped (`ukfd_lx_*`).
 - Status badge: `ukfd_status_badge()`.
 - Commercial-first order: `ukfd_commercial_rank_sql()` / `ukfd_is_commercial_first()`.
-- Noindex: not applied in the app. Use `url` (the permalink) as the canonical link.
+- Noindex: the booking app is `noindex,nofollow` by default (meta + `X-Robots-Tag`). A later env flag (`ALLOW_PUBLIC_INDEXING=1` plus `INDEXABLE_VENUE_SLUGS`) can open indexing for one clean `/venue/{slug}` URL per bookable venue. That page's canonical is `url` (the directory permalink). Calendar dates and swim state stay in client state or a `#fragment`, never in crawlable query links. `robots.txt` disallows `/checkout`, `/account`, `/api`, `/waitlist`, `/holds` and query-string booking URLs.
 - Changing a setting then changes the app without an app release. Our sync re-checks the null/£0 rules as a defence.
 
 ### Approved public field allowlist (from fields.md; public fields only)

@@ -213,3 +213,17 @@ Tests: contacts + contacts-lock 5/5; jest 37/37; full Playwright 76 passed, 2 fa
 ## 2026-11-03 01:00 (Europe/London) feedback review 291e3fc fixes (044)
 - Jest 46/46, tsc web+Expo OK, Expo and Next builds OK
 - Playwright full suite 81/81 passed (10.5m), workers 1, no flakes (must.spec login now waits for a ready page and retries once)
+
+== 2026-11-15 ~01:25 (Europe/London) SEO launch rules + TEST Book now widget mock ==
+Skipped: Bookable filter and "Book by phone/email" label — already on Next and Expo (53bb3a2 / b54987c). Confirmatory shots only (app/shots/bookable-off.png, bookable-on.png).
+
+Built (TEST only):
+- Default noindex,nofollow: root metadata + X-Robots-Tag from middleware. ALLOW_PUBLIC_INDEXING defaults to 0; INDEXABLE_VENUE_SLUGS empty. Only a clean /venue/{slug} for a listed bookable venue can be indexed later. /venue/{slug}/book always noindex.
+- Canonical on venue pages points at the directory permalink (venues.data.url) when it is http(s).
+- robots.txt disallows /checkout, /account, /api, /waitlist, /holds, /hold and query-string arrive/nights/swim/change URLs.
+- Change dates uses a #arrive= hash (plus hashchange handler); date/swim state is not in crawlable query links.
+- TEST-ONLY lazy Book now widget: /widget/book-now.js, demo at /widget/demo.html and /widget/demo-plain.html. Iframe loads only on click. Does not touch the live site.
+
+Tests: Jest 51/51 (was 46; +5 seo unit tests). tsc app OK. Playwright seo.spec + widget.spec 7/7. Full Playwright 88/88 in 9.7m (workers 1, no failures).
+Lighthouse (mobile, local demos): plain 100 / CLS 0 / FCP 0.7s; widget idle 100 / CLS 0 / FCP 0.8s / LCP 1.0s / TBT 4ms. See notes/perf/widget-lighthouse.md.
+Shots: app/shots/seo-home.png, seo-venue.png, seo-canonical.png, bookable-off.png, bookable-on.png, widget-idle.png, widget-open.png, widget-plain.png.

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Example Lakes (TEST widget demo)</title>
+  <style>
+:root{--gold:#f2b632;--ink:#0d0d0d;--bg:#f3f6f4}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:#1c2b22}
+.banner{background:#c0392b;color:#fff;text-align:center;font-weight:700;padding:6px;font-size:12px}
+header{background:var(--ink);color:var(--gold);padding:14px 16px;font-size:18px;font-weight:700;border-bottom:3px solid var(--gold)}
+main{max-width:720px;margin:0 auto;padding:16px 14px 48px}
+.card{background:#fff;border-radius:12px;padding:14px;margin:10px 0;box-shadow:0 1px 3px #0002}
+.muted{color:#667;font-size:13px}.tag{display:inline-block;background:#e3efe7;border-radius:20px;padding:4px 10px;margin:3px 3px 3px 0;font-size:13px}
+.hero{height:140px;border-radius:12px;background:linear-gradient(120deg,#1f5135,#0d0d0d 60%,#f2b632);margin:10px 0}
+.btn{display:block;width:100%;border:0;background:var(--gold);color:var(--ink);text-align:center;padding:14px;border-radius:10px;font-weight:700;font-size:16px;cursor:pointer}
+</style>
+</head>
+<body>
+  <div class="banner">TEST VERSION: fake venue page for the Book now widget. Not the live site.</div>
+  <header>Example Lakes (TEST)</header>
+  <main>
+    <div class="hero" aria-hidden="true"></div>
+    <div class="card">
+      <b>Example Lakes (TEST)</b>
+      <div class="muted">Testville, Testshire · fake test data</div>
+      <span class="tag">Night fishing</span><span class="tag">Day ticket</span>
+    </div>
+    <div class="card">
+      <b>About this water</b>
+      <p>A made-up fishery page used only to measure the Book now embed. It imitates a directory listing: a short about text, prices and a call to action. Nothing here is on everythingcarp.co.uk.</p>
+      <p class="muted">Specimen lake, 18 swims, toilet block, parking on site. Rules and prices below are sample wording for the layout test.</p>
+    </div>
+    <div class="card">
+      <b>Prices</b>
+      <p>£28 per night · £12 day ticket · booking fee £0</p>
+    </div>
+    <button class="btn" data-ec-book-now data-ec-src="/venue/example-lakes-test/book" data-testid="ec-book-now">Book now</button>
+    <p class="muted">The booking form loads only when you tap Book now.</p>
+  </main>
+  <script src="/widget/book-now.js" defer></script>
+</body>
+</html>

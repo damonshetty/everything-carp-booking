@@ -1,0 +1,14 @@
+User-agent: *
+# Booking app is noindex,nofollow by default. These paths and query-string
+# booking URLs must never be crawled, including after indexing is turned on
+# for a venue's clean /venue/{slug} page.
+Disallow: /checkout
+Disallow: /account
+Disallow: /api
+Disallow: /waitlist
+Disallow: /holds
+Disallow: /hold
+Disallow: /*?*arrive=
+Disallow: /*?*nights=
+Disallow: /*?*swim=
+Disallow: /*?*change=

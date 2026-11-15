@@ -18,6 +18,10 @@ Legal points are Damon's decisions; these notes are not legal advice.
 - [ ] Test-login route (/api/test-login): it must not exist in production. The early version checked only the Host header (b54987c M1). It now goes through testLoginAllowed, which uses a socket stamp (local socket only), not the Host header, and it returns 404 under NODE_ENV=production (a31b103). Leave the route out of the production build, and confirm it 404s on the real deploy.
 - [ ] Outbox can't send (CHECK sent_at IS NULL, no mail/SMS library). Choosing the real sending provider is Damon's decision, and so is when to switch it on.
 
+- [ ] SEO: keep the booking app noindex,nofollow until Damon turns on indexing. ALLOW_PUBLIC_INDEXING defaults to off; INDEXABLE_VENUE_SLUGS is empty. Only then may a bookable venue's clean `/venue/{slug}` URL (no query string) be indexed, with a canonical to its directory listing. `/venue/{slug}/book`, checkout, account, API, waitlist, holds and date/swim query URLs stay disallowed. Never index the TEST copy.
+- [ ] Book now widget: the TEST mock at `/widget/demo.html` must not be copied onto everythingcarp.co.uk. Any live embed is coordinated with Carp Directory, lazy-loads the iframe on click, and is speed-checked first.
+
+
 ## B. Payments, refunds, venues
 - [ ] Real refunds: cancel_booking only writes the note "Full refund (test mode: no money moved)" and moves no money. Wire in real refunds (Stripe) and plain cancel wording before launch (085296f S2).
 - [ ] Real Stripe Connect onboarding (onb_stripe_stub is a stub with charges disabled).

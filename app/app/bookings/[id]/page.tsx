@@ -18,7 +18,7 @@ export default function Booking() {
     {b.status === 'confirmed' && <><div className="muted">Venue rule: free cancellation up to {b.venues.cancel_free_days} days before arrival.</div>
       <button className="btn sec" data-testid="add-calendar" aria-label="Add this trip to your calendar" onClick={() => { const st = stayInfo(b.venues); const ics = bookingIcs({ id: b.id, ref: b.ref, venue: b.venues.name, swim: b.is_exclusive ? 'Whole lake' : b.swims.name, arrive: a, depart: d, arriveFrom: st.arriveFrom, leaveBy: st.leaveBy, postcode: st.postcode, address: null, lat: b.venues.lat, lng: b.venues.lng, phone: st.bailiffPhone, rules: st.rules }); const u = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); const el = document.createElement('a'); el.href = u; el.download = icsFileName(b.ref); document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000); }}>📅 Add to calendar</button>
       <Link className="btn sec" data-testid="arrival-link" href={`/bookings/${b.id}/arrival`}>Arrival info</Link>
-      <Link className="btn sec" data-testid="change" href={`/venue/${b.venues.slug}/book?change=${b.id}&arrive=${a}`}>Change dates</Link>
+      <Link className="btn sec" data-testid="change" href={`/venue/${b.venues.slug}/book#arrive=${a}&change=${b.id}`}>Change dates</Link>
       <button className="btn warn" data-testid="cancel" onClick={cancel}>Cancel booking</button></>}
   </main></>;
 }

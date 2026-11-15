@@ -1,5 +1,5 @@
 'use client';
-import { VENUE_COLS } from '@shared';
+import { VENUE_COLS, bookStateFromParams } from '@shared';
 import { useEffect, useMemo, useRef, useState, Suspense } from 'react'; import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { sb, overlaps, addDays, fmt } from '@/lib/sb'; import { useUser } from '@/lib/useUser'; import { useAvailability } from '@/lib/useAvailability';
 const tomorrow = () => addDays(new Date().toISOString().slice(0, 10), 1);
@@ -11,7 +11,10 @@ function Book() {
   const depart = addDays(arrive, nights);
   useEffect(() => { sb().from('venues').select(VENUE_COLS).eq('slug', slug).single().then(async ({ data }) => { setV(data); if (!data) return;
     setLakes((await sb().from('lakes').select('*').eq('venue_id', data.id).order('name')).data || []); setSwims((await sb().from('swims').select('*').eq('venue_id', data.id).order('name')).data || []); }); }, [slug]);
-  useEffect(() => { const c = sp.get('change'); if (c) sessionStorage.setItem('changeFrom', c); }, [sp]);
+  useEffect(() => {
+    const apply = () => { const s = bookStateFromParams(window.location.hash, window.location.search, tomorrow(), 2); setArrive(s.arrive); setNights(s.nights); const c = s.change || sp.get('change'); if (c) sessionStorage.setItem('changeFrom', c); };
+    apply(); window.addEventListener('hashchange', apply); return () => window.removeEventListener('hashchange', apply);
+  }, [sp]);
   const statusRef = useRef<HTMLDivElement>(null); const { rows, live, loaded, error: loadErr, retry } = useAvailability(v?.id);
   useEffect(() => { setSel(null); }, [arrive, nights]); // N1: a picked swim is cleared when the dates change (as on Expo)
   const state = useMemo(() => { const m: Record<string, string> = {}; if (!loaded) { for (const s of swims) m[s.id] = 'checking'; return m; } for (const s of swims) { const hit = rows.filter(a => a.swim_id === s.id && overlaps(a.nights, arrive, depart) && !(a.state === 'held' && a.expires_at && Date.parse(a.expires_at) < Date.now()));
